@@ -87,7 +87,7 @@ You do **not** need to rent a server or a database.
 สิ่งที่ดูได้ใน Umami: จำนวนผู้เข้าชม, ประเทศ/จังหวัด/เมือง, อุปกรณ์, มาจากไหน (Google, LINE, Facebook),
 หน้ากองทุนที่ถูกเปิดมากที่สุด (`/fund/<รหัสกองทุน>` ในรายงาน Pages) และการใช้ฟังก์ชันต่าง ๆ (รายงาน Events):
 `tab`, `quick-filter`, `filter`, `search`, `compare-add`, `compare-open`, `compare-view`, `watchlist`,
-`master-theme`, `master-open`, `master-search`, `factsheet`, `portfolio-add`, `portfolio-create`, `portfolio-limit`, `portfolio-backup`, `portfolio-restore`, `portfolio-delete`, `chart-period`, `chart-mode`, `sort`, `dividends-toggle`, `dividend-calendar`
+`master-theme`, `master-open`, `master-search`, `factsheet`, `portfolio-add`, `portfolio-create`, `portfolio-limit`, `portfolio-backup`, `portfolio-restore`, `portfolio-delete`, `dividends-sort`, `dividends-filter`, `watchlist-period`, `chart-period`, `chart-mode`, `sort`, `dividends-toggle`, `dividend-calendar`
 
 ## Google Search Console (ดูว่าคนค้นหาอะไรใน Google แล้วเจอเว็บเรา — ฟรี ไม่ใช้คุกกี้)
 1. ไปที่ https://search.google.com/search-console → **Add property** → เลือกแบบ **URL prefix** → ใส่ `https://pypptpp.github.io/thai-fund-nav/` → Continue

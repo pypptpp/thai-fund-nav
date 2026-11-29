@@ -358,6 +358,10 @@ button.danger{background:var(--down)!important;border-color:var(--down)!importan
   .pform .go{grid-column:1/-1;margin-top:0}
 }
 
+
+/* ---------- device note ---------- */
+.devnote{font-size:13px;border-left-color:var(--warn)}
+.devnote a{white-space:nowrap}
 /* ---------- page tabs (Watchlist / Dividends / My portfolio) ---------- */
 .tile.wtile{border-color:var(--accent);border-style:dashed}
 .tile.wtile b{color:var(--accent)}
@@ -508,6 +512,7 @@ footer a{color:var(--accent)}
     NAV per unit in THB as reported by each AMC to the SEC. Returns come from daily NAV, with dividends added back when "Returns include dividends" is on. 3-, 5-, 7- and 10-year figures are compound returns a year. † marks an official factsheet figure, used where the SEC dividend record for a fund is incomplete. Fees, the official return table, peer averages, volatility and risk level come from each fund's latest monthly factsheet filed with the SEC; for feeder funds the TER covers the Thai fund only, not the master fund's own fees. The score is a screening aid, not investment advice.
     Visits are counted with Umami, which uses no cookies and collects no personal information.
     Data: <a href="https://secopendata.sec.or.th" target="_blank" rel="noopener">SEC Open Data</a>.
+    Your watchlist and portfolios are saved only in your own browser.
   </footer>
 </div>
 
@@ -744,7 +749,7 @@ function bind(){
   $("#rows").addEventListener("click", e => {
     const tr = e.target.closest("tr"); if(!tr) return; const r = view[+tr.dataset.i];
     if (e.target.closest(".cmpb")) { toggleCmp(r); return; }
-    if (e.target.closest(".star")) { watch.has(r.key)?watch.delete(r.key):watch.add(r.key); store.set("watch",[...watch]); e.target.setAttribute("aria-pressed",watch.has(r.key)); tiles(); return; }
+    if (e.target.closest(".star")) { watch.has(r.key)?watch.delete(r.key):watch.add(r.key); saveWatch(); e.target.setAttribute("aria-pressed",watch.has(r.key)); tiles(); return; }
     goFund(r);
   });
   document.addEventListener("keydown", e => { if (e.key==="Escape" && $("#boardView").hidden && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || "")) goBack(); });
@@ -929,7 +934,7 @@ function bindMasters(){
     const s = mstate[g.id] ||= {h: "", all: false};
     const tr = e.target.closest("tr[data-k]"), r = tr && all.find(x => x.key === tr.dataset.k);
     if (r && e.target.closest(".cmpb")) { toggleCmp(r); return; }
-    if (r && e.target.closest(".star")) { watch.has(r.key) ? watch.delete(r.key) : watch.add(r.key); store.set("watch", [...watch]); e.target.setAttribute("aria-pressed", watch.has(r.key)); return; }
+    if (r && e.target.closest(".star")) { watch.has(r.key) ? watch.delete(r.key) : watch.add(r.key); saveWatch(); e.target.setAttribute("aria-pressed", watch.has(r.key)); return; }
     if (r) { goFund(r); return; }
     const hb = e.target.closest("[data-h]");
     if (hb) { s.h = hb.dataset.h; s.all = false; card.outerHTML = masterCard(g); return; }
@@ -1201,7 +1206,7 @@ async function showFund(r){
   $("#back").onclick = goBack;
   $("#portBtn").onclick = () => { portPrefill = r; navTo("portfolio"); };
   $("#cmpBtn").onclick = e => { toggleCmp(r); const on = cmp.includes(r.key); e.target.setAttribute("aria-pressed", on); e.target.textContent = on ? "✓ In compare" : "+ Compare"; };
-  $("#watchBtn").onclick = e => { watch.has(r.key) ? watch.delete(r.key) : watch.add(r.key); store.set("watch", [...watch]);
+  $("#watchBtn").onclick = e => { watch.has(r.key) ? watch.delete(r.key) : watch.add(r.key); saveWatch();
     e.target.setAttribute("aria-pressed", watch.has(r.key)); e.target.textContent = watch.has(r.key) ? "★ On your watchlist" : "☆ Add to watchlist"; };
   $("#cPeriod").onclick = e => { const b = e.target.closest("button"); if (!b) return; chartState.p = b.dataset.p;
     $("#cPeriod").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); drawBig(); };
@@ -1810,8 +1815,9 @@ async function showPortfolio(){
   <header class="fhead"><div style="min-width:0">
     <div class="lbl">My portfolio · saved on this device</div>
     <h1 class="fname" id="pName">${esc(p.name)}</h1>
-    <div class="sub">No sign-up needed. Your holdings stay in this browser only and are never sent to us. Use <a href="#pBackup">Backup</a> to keep a copy or move it to another phone or computer.</div>
+    <div class="sub">No sign-up needed. Your holdings are never sent to us.</div>
   </div></header>
+  ${deviceNote("portfolios and watchlist")}
   <div class="pbar">
     <div class="tabs" id="pList">${PF.list.map(x => `<button data-pid="${esc(x.id)}" aria-pressed="${x.id === p.id}">${esc(x.name)}<span class="sub"> · ${new Set(x.tx.map(t => t.fid + t.cls)).size} funds</span></button>`).join("")}
       <button id="pNew" class="${atLimit ? "locked" : ""}" title="${atLimit ? `The free version holds up to ${PORT_LIMIT} portfolios` : "Create another portfolio"}">${atLimit ? "＋ More portfolios · paid plan" : "＋ New portfolio"}</button></div>
@@ -1854,6 +1860,7 @@ async function showPortfolio(){
     <div class="ftwrap" id="pTx"></div></section>
 
   <section class="panel" id="pBackup"><h3>Backup &amp; move to another device</h3>
+    <div class="sub">The backup holds your portfolios <b>and</b> your ★ watchlist.</div>
     <div class="sub">Your portfolio lives only in this browser. Clearing browsing data or switching phones will lose it, so download a backup now and then. ${store.get("tfn.lastBackup", "") ? `Last backup: ${thDate(store.get("tfn.lastBackup", ""))}.` : "No backup yet."}</div>
     <div class="pbk">
       <button id="pExport" type="button">Download backup file</button>
@@ -1869,6 +1876,7 @@ async function showPortfolio(){
   bindPortfolio();
   renderPortfolio(p, {});
   if (portPrefill) { pickFund(portPrefill); portPrefill = null; $("#pAmt").focus(); }
+  if (portScrollBackup) { portScrollBackup = false; setTimeout(() => $("#pBackup").scrollIntoView({behavior: "smooth"}), 60); }
   const hs = await Promise.all(fids.map(loadHist));
   if (pfActive() !== p || $("#portView").hidden) return;
   const hists = {}; fids.forEach((f, i) => hists[f] = hs[i]);
@@ -2030,7 +2038,7 @@ function bindPortfolio(){
     if (tr && tr.dataset.go && !e.target.closest("a,button")) navTo(tr.dataset.go);
   };
   // backup & restore
-  const payload = () => JSON.stringify({app: "thai-fund-nav", kind: "portfolios", v: 1, saved: new Date().toISOString(), list: PF.list});
+  const payload = () => JSON.stringify({app: "thai-fund-nav", kind: "portfolios", v: 1, saved: new Date().toISOString(), list: PF.list, watch: [...watch]});
   const backedUp = () => { store.set("tfn.lastBackup", todayISO()); };
   $("#pExport").onclick = () => {
     const blob = new Blob([payload()], {type: "application/json"}), a = document.createElement("a");
@@ -2053,17 +2061,20 @@ function parseBackup(text){
   if (!d || !Array.isArray(d.list)) return null;
   const list = d.list.map(p => ({id: String(p.id || uid()).slice(0, 20), name: String(p.name || "Portfolio").slice(0, 40), created: String(p.created || todayISO()).slice(0, 10),
     tx: (Array.isArray(p.tx) ? p.tx : []).map(cleanTx).filter(Boolean)})).filter(p => p.tx.length || p.name);
-  return list.length ? list : null;
+  if (!list.length) return null;
+  list.watch = Array.isArray(d.watch) ? d.watch.filter(k => typeof k === "string").slice(0, 500) : null;
+  return list;
 }
 function askRestore(text){
   const list = parseBackup(text), box = $("#pRestoreAsk");
   if (!list) { box.innerHTML = '<div class="pnote warn">That doesn\'t look like a backup from this website. Check you copied the whole code or picked the right file.</div>'; return; }
-  const keep = list.slice(0, PORT_LIMIT), n = keep.reduce((s, p) => s + p.tx.length, 0);
-  box.innerHTML = `<div class="pnote warn">Replace the portfolios on this device with the backup: <b>${keep.map(p => esc(p.name)).join(", ")}</b> (${n} transactions)?
+  const keep = list.slice(0, PORT_LIMIT), n = keep.reduce((s, p) => s + p.tx.length, 0), wl = list.watch;
+  box.innerHTML = `<div class="pnote warn">Replace the portfolios on this device with the backup: <b>${keep.map(p => esc(p.name)).join(", ")}</b> (${n} transactions)${wl ? ` and your watchlist (${wl.length} funds)` : ""}?
     ${list.length > PORT_LIMIT ? `<br>The backup has ${list.length} portfolios; the free version keeps the first ${PORT_LIMIT}.` : ""}
     <button id="pRsYes" class="danger" type="button">Yes, restore</button> <button id="pRsNo" type="button">Cancel</button></div>`;
   $("#pRsNo").onclick = () => { box.innerHTML = ""; };
-  $("#pRsYes").onclick = () => { PF = {v: 1, active: keep[0].id, list: keep}; pfSave(); track("portfolio-restore", {portfolios: keep.length}); flash("Portfolio restored"); showPortfolio(); };
+  $("#pRsYes").onclick = () => { PF = {v: 1, active: keep[0].id, list: keep}; pfSave();
+    if (wl) { watch.clear(); wl.forEach(k => watch.add(k)); store.set("watch", [...watch]); } track("portfolio-restore", {portfolios: keep.length}); flash("Portfolio restored"); showPortfolio(); };
 }
 
 
@@ -2095,6 +2106,7 @@ function showWatch(){
   $("#watchView").innerHTML = `${pageNav("watchlist")}
   <header class="fhead"><div style="min-width:0"><div class="lbl">Saved on this device</div><h1 class="fname">★ Watchlist</h1>
     <div class="sub">Funds you're keeping an eye on. Tap ★ on any fund in the list, or search below to add one.</div></div></header>
+  ${deviceNote("watchlist funds")}
   <div class="addbox wadd"><label class="search"><span aria-hidden="true">⌕</span><input id="wAdd" type="search" placeholder="Add a fund: code, name or AMC" autocomplete="off"></label><div class="addres" id="wRes" hidden></div></div>
   ${!rows.length ? `<section class="panel"><h3>Your watchlist is empty</h3><div class="sub">Search above, or tap the ★ next to any fund on the main list or on a fund page.</div></section>` : `
   <section class="panel">
@@ -2158,7 +2170,7 @@ function bindWatch(){
     const hits = all.filter(r => r.hay.includes(q)).sort((a, b) => (b.aum || 0) - (a.aum || 0)).slice(0, 8);
     res.innerHTML = hits.length ? hits.map(r => `<button type="button" data-k="${esc(r.key)}"><b>${esc(r.name)}</b>${watch.has(r.key) ? ' <span class="tag">on list</span>' : ""}<span class="sub">${esc(r.amc)} · ${esc(r.th || r.en)}</span></button>`).join("") : '<div class="sub" style="padding:10px">No match.</div>';
     res.hidden = false; };
-  res.onclick = e => { const b = e.target.closest("[data-k]"); if (!b) return; watch.add(b.dataset.k); store.set("watch", [...watch]);
+  res.onclick = e => { const b = e.target.closest("[data-k]"); if (!b) return; watch.add(b.dataset.k); saveWatch();
     track("watchlist", {action: "add", from: "watchlist-page"}); showWatch(); $("#wAdd").focus(); };
   const v = $("#watchView");
   v.onclick = e => {
@@ -2168,7 +2180,7 @@ function bindWatch(){
     if (th) { const k = th.dataset.wk; if (wSortK === k) wSortD = -wSortD; else { wSortK = k; wSortD = WCOLS.find(c => c[0] === k)[2]; } wTable(); wChart(); return; }
     if (e.target.closest("#wCmp")) { const rows = wSorted().slice(0, 10); if (rows.length >= 2) navTo(cmpHash(rows)); return; }
     const tr = e.target.closest("#wTable tbody tr[data-k]"); if (!tr) return;
-    if (e.target.closest("[data-unwatch]")) { watch.delete(tr.dataset.k); store.set("watch", [...watch]); track("watchlist", {action: "remove", from: "watchlist-page"}); showWatch(); return; }
+    if (e.target.closest("[data-unwatch]")) { watch.delete(tr.dataset.k); saveWatch(); track("watchlist", {action: "remove", from: "watchlist-page"}); showWatch(); return; }
     const r = all.find(x => x.key === tr.dataset.k); if (r) goFund(r);
   };
 }
@@ -2269,6 +2281,24 @@ function showDivs(){
     DVSORT[w] = {k: sel.value, d: col[3]}; track("dividends-sort", {table: w, by: sel.value}); showDivs();
   };
 }
+
+
+/* ---------- watchlist: saved on this device only ---------- */
+function saveWatch(){
+  store.set("watch", [...watch]);
+  if (watch.size && !store.get("tfn.watchNote", false)) {
+    store.set("tfn.watchNote", true);
+    flash("★ Saved in this browser only. It won't appear on your other phone or computer. Use Backup on the My portfolio page to move it.");
+  }
+}
+const deviceNote = what => `<div class="pnote devnote"><b>Saved on this device only.</b> Your ${what} live in this browser, not in an account, so they
+  won't appear on your other phone or computer, and clearing browsing data erases them. <a href="#portfolio" data-backup>Back up or move to another device →</a></div>`;
+document.addEventListener("click", e => {
+  const a = e.target.closest("[data-backup]"); if (!a) return;
+  e.preventDefault(); portScrollBackup = true;
+  if (location.hash === "#portfolio") { $("#pBackup").scrollIntoView({behavior: "smooth"}); portScrollBackup = false; } else navTo("portfolio");
+});
+let portScrollBackup = false;
 
 })();
 </script>
