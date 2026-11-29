@@ -357,6 +357,28 @@ button.danger{background:var(--down)!important;border-color:var(--down)!importan
   .arow{grid-template-columns:minmax(0,110px) minmax(0,1fr) 48px}
   .pform .go{grid-column:1/-1;margin-top:0}
 }
+
+/* ---------- page tabs (Watchlist / Dividends / My portfolio) ---------- */
+.tile.wtile{border-color:var(--accent);border-style:dashed}
+.tile.wtile b{color:var(--accent)}
+.phead .dvsort{margin-left:auto}
+@media (max-width:640px){.phead .dvsort{margin-left:0}}
+.dvsort{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
+.dvsort select,.dvsort button{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:6px 10px;font-size:13px;cursor:pointer}
+.dvt th[data-dk]{cursor:pointer;user-select:none}
+.dvt th[data-dk]:hover{color:var(--accent)}
+
+.tabsep{width:1px;align-self:stretch;background:var(--line);margin:0 6px}
+.tabs.big .pgtab{color:var(--accent)}
+.tabs.big .myport{margin-left:0;border-color:var(--accent)}
+.pagenav{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+.pagenav .tabs{flex-wrap:wrap}
+.wadd{max-width:560px}
+.wleg{margin-top:8px}
+.wleg span{white-space:nowrap}
+#dvScope{margin-bottom:2px}
+.dvt .tag{margin-left:6px}
+@media (max-width:640px){.tabsep{display:none}.pagenav .back{order:2}.pagenav .tabs{width:100%}.pagenav .tabs button{flex:1 1 auto}}
 /* ---------- phones: tables become cards ---------- */
 .msort{display:none;align-items:center;gap:6px}
 .msort select{padding:7px 8px}
@@ -422,18 +444,12 @@ footer a{color:var(--accent)}
     <div class="tiles" id="tiles"></div>
   </section>
 
-  <section class="panel divcal" id="divcal" hidden>
-    <div class="phead"><h3>Upcoming dividends</h3><span class="sub">Funds that close their books or pay out from today. To receive a payout you must hold units before the book-close date.</span></div>
-    <div class="ftwrap"><table class="ftable"><thead><tr><th>Fund</th><th>Book close</th><th>Payment</th><th>Baht per unit</th><th>% of NAV</th><th>Yield, 12 mo</th></tr></thead><tbody id="divRows"></tbody></table></div>
-    <button class="reset" id="divMore" hidden></button>
-  </section>
 
   <div class="controls">
     <label class="search"><span aria-hidden="true">⌕</span><input id="q" type="search" placeholder="Search fund code, name or AMC — e.g. KFGTECH, ทองคำ, SCB" autocomplete="off"></label>
     <select id="amc" aria-label="Asset management company"><option value="">All AMCs</option></select>
   </div>
   <div class="filters">
-    <div class="chips" id="picks" role="group" aria-label="Quick picks"></div>
     <div class="selects">
       <select id="fRegion" aria-label="Region"><option value="">All regions</option></select>
       <select id="fType" aria-label="Fund type"><option value="">All fund types</option></select>
@@ -449,7 +465,10 @@ footer a{color:var(--accent)}
       <button data-v="prices" aria-pressed="true">Prices &amp; returns</button>
       <button data-v="rank" aria-pressed="false">Fees &amp; ranking</button>
       <button data-v="master" aria-pressed="false">Same master fund</button>
-      <button data-go="portfolio" class="myport" type="button">My portfolio</button>
+      <span class="tabsep" aria-hidden="true"></span>
+      <button data-go="watchlist" class="pgtab" type="button">★ Watchlist</button>
+      <button data-go="dividends" class="pgtab" type="button">Dividends</button>
+      <button data-go="portfolio" class="pgtab myport" type="button">My portfolio</button>
     </div>
     <span class="msort" id="sortWrap"><span class="sub">Sort by</span><select id="sortSel" aria-label="Sort by"></select><button id="sortDir" type="button"></button></span>
     <label class="trtoggle" title="Adds dividends back, so funds that pay out are not shown as falling on payout day"><input type="checkbox" id="trOn"> Returns include dividends</label>
@@ -495,6 +514,8 @@ footer a{color:var(--accent)}
 <main class="wrap fpage" id="fundView" hidden></main>
 <main class="wrap fpage" id="compareView" hidden></main>
 <main class="wrap fpage" id="portView" hidden></main>
+<main class="wrap fpage" id="watchView" hidden></main>
+<main class="wrap fpage" id="divView" hidden></main>
 <div class="tray" id="tray" hidden></div>
 <div class="toast" id="toast" role="status" hidden></div>
 
@@ -548,7 +569,6 @@ document.addEventListener("click", e => {
   else if ((el = at("#cMode [data-m]"))) track("chart-mode", {mode: el.dataset.m});
   else if ((el = at("#ccPeriod [data-p]"))) track("chart-period", {page: "compare", period: el.dataset.p});
   else if ((el = at("#head th[data-k], th[data-sk], th[data-fk]"))) track("sort", {column: el.textContent.trim()});
-  else if ((el = at("#divRows tr[data-k]"))) track("dividend-calendar", {});
 }, true);
 document.addEventListener("change", e => {
   const id = e.target.id, v = e.target.value;
@@ -672,9 +692,8 @@ function init(d){
   opts("#fType", ranked(byType), st.type);
   opts("#fCat", ["Equity","Fixed Income","Mixed","Alternative","Other"].filter(c=>byCat[c]), st.cat);
   opts("#fTax", TAXES.filter(t=>byTax[t]), st.tax);
-  const n = p => p==="Watchlist" ? "" : all.filter(r=>inPick(r,p)).length;
-  $("#picks").innerHTML = PICKS.filter(p => p==="Watchlist" || n(p)).map(p=>`<button class="chip" data-pick="${esc(p)}" aria-pressed="${st.pick===p}">${p==="Watchlist"?"★ Watchlist":esc(p)}<span class="n">${n(p)}</span></button>`).join("");
-  buildWeights(); tiles(); divCal(); bindMasters(); bindTopScroll(); bind(); setView(st.view, true);
+  if (st.pick === "Watchlist") st.pick = "";
+  buildWeights(); tiles(); bindMasters(); bindTopScroll(); bind(); setView(st.view, true);
   all.forEach(r => { bySlug[slugOf(r)] = r; });
   window.addEventListener("hashchange", route);
   route();
@@ -684,7 +703,12 @@ function tiles(){
   const rows = TILE_PICKS.map(p => { const s = all.filter(r=>inPick(r,p)); return {p, n:s.length, m:median(s.map(r=>r[thP]))}; }).filter(t=>t.n);
   const max = Math.max(1, ...rows.map(t=>Math.abs(t.m||0)));
   rows.sort((a,b)=>(b.m??-1e9)-(a.m??-1e9));
-  $("#tiles").innerHTML = rows.map(t => { const w = Math.abs(t.m||0)/max*50;
+  const ws = all.filter(r => watch.has(r.key)), wm = median(ws.map(r => r[thP])), ww = Math.abs(wm || 0) / max * 50;
+  const wTile = `<button class="tile wtile" data-goto="watchlist" title="Open My watchlist"><b>★ My watchlist</b>${ws.length
+    ? `<span class="num">${fmtPct(wm)}</span><span class="sub">${ws.length} fund${ws.length === 1 ? "" : "s"} · open →</span>
+      <span class="bar"><i style="${(wm||0)>=0?`left:50%;width:${Math.min(50, ww)}%;background:var(--up)`:`right:50%;width:${Math.min(50, ww)}%;background:var(--down)`}"></i></span>`
+    : `<span class="num flat">–</span><span class="sub">Tap ★ on funds to add</span><span class="bar"></span>`}</button>`;
+  $("#tiles").innerHTML = wTile + rows.map(t => { const w = Math.abs(t.m||0)/max*50;
     return `<button class="tile" data-pick="${esc(t.p)}" aria-pressed="${st.pick===t.p}"><b>${esc(t.p)}</b><span class="num">${fmtPct(t.m)}</span><span class="sub">${t.n} classes</span>
       <span class="bar"><i style="${(t.m||0)>=0?`left:50%;width:${w}%;background:var(--up)`:`right:50%;width:${w}%;background:var(--down)`}"></i></span></button>`; }).join("");
 }
@@ -699,8 +723,7 @@ function bind(){
   $("#q").addEventListener("input", e => { st.q = e.target.value.trim().toLowerCase(); shown=100; apply(); });
   [["#amc","amc"],["#fRegion","region"],["#fType","type"],["#fCat","cat"],["#fTax","tax"]].forEach(([sel,k]) =>
     $(sel).addEventListener("change", e => { st[k] = e.target.value; shown=100; apply(); }));
-  $("#picks").addEventListener("click", e => { const b=e.target.closest("[data-pick]"); if(b) setPick(b.dataset.pick); });
-  $("#tiles").addEventListener("click", e => { const b=e.target.closest("[data-pick]"); if(b) { setPick(b.dataset.pick); $(".board").scrollIntoView({behavior:"smooth",block:"start"}); } });
+  $("#tiles").addEventListener("click", e => { if (e.target.closest("[data-goto]")) { navTo("watchlist"); return; } const b=e.target.closest("[data-pick]"); if(b) { setPick(b.dataset.pick); $(".board").scrollIntoView({behavior:"smooth",block:"start"}); } });
   $("#thPeriod").addEventListener("click", e => { const b=e.target.closest("button"); if(!b) return; thP=b.dataset.p;
     $("#thPeriod").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b)); tiles(); });
   $("#reset").addEventListener("click", () => { Object.assign(st,{q:"",amc:"",pick:"",region:"",type:"",cat:"",tax:""});
@@ -713,17 +736,15 @@ function bind(){
   $("#sortDir").addEventListener("click", () => { st.dir = -st.dir; apply(); });
   $("#trOn").checked = st.tr !== false;
   $("#trOn").addEventListener("change", e => { st.tr = e.target.checked; applyTR(); tiles(); apply(); });
-  $("#divRows").addEventListener("click", e => { const tr = e.target.closest("tr[data-k]"); if (tr) goFund(all.find(x => x.key === tr.dataset.k)); });
-  $("#divMore").addEventListener("click", () => { divCal.all = !divCal.all; divCal(); });
   $("#oneClass").checked = st.one !== false;
   $("#oneClass").addEventListener("change", e => { st.one = e.target.checked; apply(); });
-  $("#viewTabs").addEventListener("click", e => { if (e.target.closest("[data-go]")) { navTo("portfolio"); return; } const b=e.target.closest("[data-v]"); if(b) setView(b.dataset.v); });
+  $("#viewTabs").addEventListener("click", e => { const g = e.target.closest("[data-go]"); if (g) { navTo(g.dataset.go); return; } const b=e.target.closest("[data-v]"); if(b) setView(b.dataset.v); });
   $("#wgrid").addEventListener("input", e => { const k=e.target.dataset.k; if(!k) return; W[k]=+e.target.value; $("#wv_"+k).textContent=W[k]; store.set("weights",W); wSummary(); apply(); });
   $("#more").addEventListener("click", () => { shown += 200; render(); });
   $("#rows").addEventListener("click", e => {
     const tr = e.target.closest("tr"); if(!tr) return; const r = view[+tr.dataset.i];
     if (e.target.closest(".cmpb")) { toggleCmp(r); return; }
-    if (e.target.closest(".star")) { watch.has(r.key)?watch.delete(r.key):watch.add(r.key); store.set("watch",[...watch]); e.target.setAttribute("aria-pressed",watch.has(r.key)); return; }
+    if (e.target.closest(".star")) { watch.has(r.key)?watch.delete(r.key):watch.add(r.key); store.set("watch",[...watch]); e.target.setAttribute("aria-pressed",watch.has(r.key)); tiles(); return; }
     goFund(r);
   });
   document.addEventListener("keydown", e => { if (e.key==="Escape" && $("#boardView").hidden && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || "")) goBack(); });
@@ -921,16 +942,6 @@ function bindMasters(){
   });
 }
 
-function divCal(){
-  const ev = all.filter(r => r.dnext).sort((a,b) => a.dnext[0] < b.dnext[0] ? -1 : a.dnext[0] > b.dnext[0] ? 1 : (b.aum||0) - (a.aum||0));
-  $("#divcal").hidden = !ev.length; if (!ev.length) return;
-  const today = new Date().toISOString().slice(0,10), list = divCal.all ? ev : ev.slice(0, 8);
-  $("#divRows").innerHTML = list.map(r => { const [bc, pay, v] = r.dnext;
-    return `<tr data-k="${esc(r.key)}"><td><b>${esc(r.name)}</b> <span class="sub">${esc(r.amc)}</span></td>
-      <td class="num">${thDate(bc)}${bc < today ? ' <span class="sub">passed</span>' : ""}</td><td class="num">${pay ? thDate(pay) : "–"}</td>
-      <td class="num">${v.toFixed(4)}</td><td class="num">${(v / r.nav * 100).toFixed(2)}%</td><td class="num">${fmtYld(r.yld)}</td></tr>`; }).join("");
-  $("#divMore").hidden = ev.length <= 8; $("#divMore").textContent = divCal.all ? "Show fewer" : `Show all ${ev.length}`;
-}
 
 function labelCells(){
   document.querySelectorAll(".board table, table.mtab, table.ctable, .divcal table").forEach(t => {
@@ -1011,10 +1022,11 @@ function goFund(r){
 function goBack(){ if (depth === 1) history.back(); else location.hash = ""; }
 function route(){
   const hs = location.hash.slice(1);
-  const show = id => ["boardView","fundView","compareView","portView"].forEach(v => { $("#" + v).hidden = v !== id; });
-  if (hs === "portfolio") {
-    cur = null; show("portView"); window.scrollTo(0, 0); showPortfolio();
-    if (route.last !== "portfolio") trackPage("/portfolio", "My portfolio");
+  const show = id => ["boardView","fundView","compareView","portView","watchView","divView"].forEach(v => { $("#" + v).hidden = v !== id; });
+  const PAGES = {portfolio: ["portView", showPortfolio, "My portfolio"], watchlist: ["watchView", showWatch, "Watchlist"], dividends: ["divView", showDivs, "Dividends"]};
+  if (PAGES[hs]) {
+    const [v, fn, t] = PAGES[hs]; cur = null; show(v); window.scrollTo(0, 0); fn();
+    if (route.last !== hs) trackPage("/" + hs, t);
   } else if (hs.startsWith("compare")) {
     const rows = hs.split("--").slice(1).map(s => bySlug[s]).filter(Boolean).slice(0, MAXC);
     cur = null; show("compareView"); showCompare(rows); window.scrollTo(0, 0);
@@ -1026,10 +1038,10 @@ function route(){
   } else {
     if (route.last !== "board") trackPage("/", "Fund board");
     const away = $("#boardView").hidden;
-    depth = 0; cur = null; show("boardView"); document.title = baseTitle;
+    depth = 0; cur = null; show("boardView"); document.title = baseTitle; if (route.last && route.last !== "board") tiles();
     if (away) { if (st.view === "rank") apply(); else render(); requestAnimationFrame(() => window.scrollTo(0, boardScroll)); }
   }
-  route.last = hs === "portfolio" ? "portfolio" : hs.startsWith("compare") ? "compare" : bySlug[hs] ? "fund" : "board";
+  route.last = ["portfolio", "watchlist", "dividends"].includes(hs) ? hs : hs.startsWith("compare") ? "compare" : bySlug[hs] ? "fund" : "board";
   renderTray();
 }
 
@@ -1425,7 +1437,7 @@ function bindTray(){
   });
 }
 function navTo(hash){
-  if ($("#fundView").hidden && $("#compareView").hidden) { boardScroll = window.scrollY; depth = 1; } else depth++;
+  if (!$("#boardView").hidden) { boardScroll = window.scrollY; depth = 1; } else depth++;
   location.hash = hash;
 }
 
@@ -1794,7 +1806,7 @@ async function showPortfolio(){
   const fids = [...new Set(p.tx.map(t => t.fid))];
   const atLimit = PF.list.length >= PORT_LIMIT;
   $("#portView").innerHTML = `
-  <nav class="crumb"><button class="back" id="pBack">← All funds</button><span class="sub">Thai Fund NAV Board · My portfolio</span></nav>
+  ${pageNav("portfolio")}
   <header class="fhead"><div style="min-width:0">
     <div class="lbl">My portfolio · saved on this device</div>
     <h1 class="fname" id="pName">${esc(p.name)}</h1>
@@ -1945,7 +1957,6 @@ function recalc(){
 function pNote(html, cls = ""){ $("#pNote").innerHTML = html ? `<div class="pnote ${cls}">${html}</div>` : ""; }
 
 function bindPortfolio(){
-  $("#pBack").onclick = goBack;
   $("#pList").onclick = e => {
     const b = e.target.closest("[data-pid]");
     if (b) { PF.active = b.dataset.pid; pfSave(); portDel = null; showPortfolio(); return; }
@@ -2053,6 +2064,210 @@ function askRestore(text){
     <button id="pRsYes" class="danger" type="button">Yes, restore</button> <button id="pRsNo" type="button">Cancel</button></div>`;
   $("#pRsNo").onclick = () => { box.innerHTML = ""; };
   $("#pRsYes").onclick = () => { PF = {v: 1, active: keep[0].id, list: keep}; pfSave(); track("portfolio-restore", {portfolios: keep.length}); flash("Portfolio restored"); showPortfolio(); };
+}
+
+
+/* ---------- shared page header: back + Watchlist / Dividends / My portfolio ---------- */
+function pageNav(curPage){
+  const tabs = [["watchlist", "★ Watchlist"], ["dividends", "Dividends"], ["portfolio", "My portfolio"]];
+  return `<nav class="crumb pagenav"><button class="back" data-back type="button">← All funds</button>
+    <div class="tabs big" role="tablist">${tabs.map(([k, l]) => `<button type="button" data-go="${k}" aria-pressed="${k === curPage}">${l}</button>`).join("")}</div></nav>`;
+}
+document.addEventListener("click", e => {
+  const g = e.target.closest(".pagenav [data-go]"); if (g) { if (location.hash.slice(1) !== g.dataset.go) navTo(g.dataset.go); return; }
+  if (e.target.closest(".pagenav [data-back]")) { location.hash = ""; }
+});
+const portKeys = () => { const s = new Set(); try { (pfLoad().list || []).forEach(p => p.tx.forEach(t => { const r = fundRow(t); if (r) s.add(r.key); })); } catch {} return s; };
+
+/* ---------- Watchlist page ---------- */
+const WPER = [["m1", "1M", 30], ["m3", "3M", 91], ["ytd", "YTD", 0], ["y1", "1Y", 365], ["y3", "3Y", 1095], ["y5", "5Y", 1826]];
+const WCOLS = [["name", "Fund", 1], ["nav", "NAV", -1], ["d1", "1D", -1], ["m1", "1M", -1], ["m3", "3M", -1], ["ytd", "YTD", -1], ["y1", "1Y", -1],
+  ["y3", "3Y p.a.", -1], ["y5", "5Y p.a.", -1], ["yld", "Yield", -1], ["ter", "TER", 1], ["risk", "Risk", 1]];
+let wPer = "y1", wSortK = "y1", wSortD = -1;
+const watchRows = () => all.filter(r => watch.has(r.key));
+function wSorted(){
+  const g = r => wSortK === "name" ? r.name : wSortK === "risk" ? (r.risk ? +r.risk : null) : r[wSortK];
+  return watchRows().sort((a, b) => { const x = g(a), y = g(b); if (x == null) return 1; if (y == null) return -1; return (typeof x === "string" ? x.localeCompare(y) : x - y) * wSortD; });
+}
+function showWatch(){
+  document.title = "Watchlist · Thai Fund NAV Board";
+  const rows = wSorted();
+  $("#watchView").innerHTML = `${pageNav("watchlist")}
+  <header class="fhead"><div style="min-width:0"><div class="lbl">Saved on this device</div><h1 class="fname">★ Watchlist</h1>
+    <div class="sub">Funds you're keeping an eye on. Tap ★ on any fund in the list, or search below to add one.</div></div></header>
+  <div class="addbox wadd"><label class="search"><span aria-hidden="true">⌕</span><input id="wAdd" type="search" placeholder="Add a fund: code, name or AMC" autocomplete="off"></label><div class="addres" id="wRes" hidden></div></div>
+  ${!rows.length ? `<section class="panel"><h3>Your watchlist is empty</h3><div class="sub">Search above, or tap the ★ next to any fund on the main list or on a fund page.</div></section>` : `
+  <section class="panel">
+    <div class="phead"><h3>Growth of ฿10,000</h3><span class="sub">${st.tr ? "Dividends added back" : "NAV only"} · up to 10 funds, in table order</span>
+      <div class="tabs" id="wPer">${WPER.map(([k, l]) => `<button type="button" data-p="${k}" aria-pressed="${k === wPer}">${l}</button>`).join("")}</div></div>
+    <div class="chartbox" id="wChart"><div class="sub">Loading price history…</div></div><div class="plegend wleg" id="wLegend"></div>
+  </section>
+  <section class="panel">
+    <div class="phead"><h3>Performance</h3><span class="sub">${rows.length} fund${rows.length === 1 ? "" : "s"} · 3Y and 5Y are a year</span>
+      ${rows.length >= 2 ? `<button class="cmpbtn" id="wCmp" type="button" style="margin-left:auto">Compare ${Math.min(rows.length, 10)} funds →</button>` : ""}</div>
+    <div class="ftwrap"><table class="ftable mtab ptab" id="wTable"></table></div>
+  </section>`}`;
+  if (rows.length) { wTable(); wChart(); }
+  bindWatch();
+}
+function wTable(){
+  const rows = wSorted();
+  $("#wTable").innerHTML = `<thead><tr>${WCOLS.map(([k, l]) => `<th data-wk="${k}" class="${k === "name" ? "" : "r"}" aria-sort="${wSortK === k ? (wSortD > 0 ? "ascending" : "descending") : "none"}">${l}</th>`).join("")}<th></th></tr></thead>
+  <tbody>${rows.map(r => `<tr data-k="${esc(r.key)}"><td><b>${esc(r.name)}</b><span class="sub" style="display:block">${esc(r.amc)} · ${esc(r.theme || r.cat)}</span></td>
+    <td class="r num">${fmtNav(r.nav)}</td>${["d1", "m1", "m3", "ytd", "y1"].map(k => `<td class="r num">${fmtPct(r[k])}</td>`).join("")}
+    ${["y3", "y5"].map(k => `<td class="r num">${fmtLT(r, k)}</td>`).join("")}
+    <td class="r num">${fmtYld(r.yld)}</td><td class="r num">${fmtFee(r.ter)}</td><td class="r num">${r.risk ? `<span style="color:${rsColor(+r.risk)}">${r.risk}</span>` : "–"}</td>
+    <td class="r"><button class="txdel" data-unwatch type="button" title="Remove from watchlist">☆ Remove</button></td></tr>`).join("")}</tbody>`;
+}
+async function wChart(){
+  const box = $("#wChart"); if (!box) return;
+  const rows = wSorted().slice(0, 10), per = WPER.find(p => p[0] === wPer);
+  const hs = await Promise.all(rows.map(r => loadHist(r.id)));
+  if (!$("#wChart") || location.hash !== "#watchlist") return;
+  const lines = [];
+  rows.forEach((r, i) => {
+    const h = hs[i]; let s = h && h.series && h.series[r.cls]; if (!s || s.length < 2) return;
+    if (st.tr && h.divs && h.divs[r.cls]) s = adjSeries(s, h.divs[r.cls]);
+    const last = s.at(-1)[0], cut = per[0] === "ytd" ? last.slice(0, 4) + "-01-01" : isoMinus(last, per[2]);
+    if (s[0][0] > cut && (Date.parse(s[0][0]) - Date.parse(cut)) > 20 * 864e5) { lines.push({r, i, short: true}); return; }
+    let k = 0; while (k < s.length - 1 && s[k + 1][0] <= cut) k++;
+    const pts = s.slice(k).map(x => [Date.parse(x[0]), 10000 * x[1] / s[k][1]]);
+    lines.push({r, i, pts});
+  });
+  const ok = lines.filter(l => l.pts);
+  if (!ok.length) { box.innerHTML = `<div class="sub">Not enough price history for ${per[1]}. Try a shorter period.</div>`; $("#wLegend").innerHTML = ""; return; }
+  const Wd = Math.max(300, Math.round(box.clientWidth)), H = Wd < 560 ? 230 : 300, L = 8, R = 70, T = 12, B = 28;
+  const t0 = Math.min(...ok.map(l => l.pts[0][0])), t1 = Math.max(...ok.map(l => l.pts.at(-1)[0]));
+  const vs = ok.flatMap(l => l.pts.map(p => p[1])), lo = Math.min(...vs, 10000), hi = Math.max(...vs, 10000), pad = (hi - lo) * .06 || 100;
+  const y0 = lo - pad, y1 = hi + pad, X = t => L + (t - t0) / ((t1 - t0) || 1) * (Wd - L - R), Y = v => T + (y1 - v) * (H - T - B) / (y1 - y0);
+  const {ticks} = niceTicks(y0, y1, Wd < 560 ? 4 : 5);
+  const xt = xTicks(t0, t1, Wd < 560).filter(([t]) => X(t) > L + 22 && X(t) < Wd - 40);
+  box.innerHTML = `<svg viewBox="0 0 ${Wd} ${H}" width="${Wd}" height="${H}" role="img" aria-label="Growth of 10,000 baht for each watchlist fund">
+    ${ticks.map(v => `<line x1="${L}" x2="${Wd - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${Wd - R + 6}" y="${Y(v) + 4}" font-size="11" fill="var(--muted)" font-family="var(--mono)">฿${Math.round(v).toLocaleString("en-US")}</text>`).join("")}
+    <line x1="${L}" x2="${Wd - R}" y1="${Y(10000)}" y2="${Y(10000)}" stroke="var(--muted)" stroke-dasharray="3 4"/>
+    ${xt.map(([t, l]) => `<text x="${X(t)}" y="${H - 8}" font-size="11" fill="var(--muted)" text-anchor="middle">${l}</text>`).join("")}
+    ${ok.map(l => `<polyline points="${l.pts.map(p => X(p[0]).toFixed(1) + "," + Y(p[1]).toFixed(1)).join(" ")}" fill="none" stroke="var(--c${l.i % 10})" stroke-width="1.8"/>`).join("")}
+  </svg>`;
+  $("#wLegend").innerHTML = lines.map(l => l.pts
+    ? `<span><i style="background:var(--c${l.i % 10})"></i>${esc(l.r.name)} <b class="num ${l.pts.at(-1)[1] >= 10000 ? "up" : "down"}">${fmtB(l.pts.at(-1)[1], 0)}</b></span>`
+    : `<span class="sub"><i style="background:var(--c${l.i % 10})"></i>${esc(l.r.name)}: younger than ${per[1]}</span>`).join("");
+}
+function bindWatch(){
+  const inp = $("#wAdd"), res = $("#wRes");
+  inp.oninput = () => { const q = inp.value.trim().toLowerCase(); if (!q) { res.hidden = true; return; }
+    const hits = all.filter(r => r.hay.includes(q)).sort((a, b) => (b.aum || 0) - (a.aum || 0)).slice(0, 8);
+    res.innerHTML = hits.length ? hits.map(r => `<button type="button" data-k="${esc(r.key)}"><b>${esc(r.name)}</b>${watch.has(r.key) ? ' <span class="tag">on list</span>' : ""}<span class="sub">${esc(r.amc)} · ${esc(r.th || r.en)}</span></button>`).join("") : '<div class="sub" style="padding:10px">No match.</div>';
+    res.hidden = false; };
+  res.onclick = e => { const b = e.target.closest("[data-k]"); if (!b) return; watch.add(b.dataset.k); store.set("watch", [...watch]);
+    track("watchlist", {action: "add", from: "watchlist-page"}); showWatch(); $("#wAdd").focus(); };
+  const v = $("#watchView");
+  v.onclick = e => {
+    const p = e.target.closest("#wPer [data-p]");
+    if (p) { wPer = p.dataset.p; $("#wPer").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === p)); wChart(); track("watchlist-period", {period: wPer}); return; }
+    const th = e.target.closest("#wTable th[data-wk]");
+    if (th) { const k = th.dataset.wk; if (wSortK === k) wSortD = -wSortD; else { wSortK = k; wSortD = WCOLS.find(c => c[0] === k)[2]; } wTable(); wChart(); return; }
+    if (e.target.closest("#wCmp")) { const rows = wSorted().slice(0, 10); if (rows.length >= 2) navTo(cmpHash(rows)); return; }
+    const tr = e.target.closest("#wTable tbody tr[data-k]"); if (!tr) return;
+    if (e.target.closest("[data-unwatch]")) { watch.delete(tr.dataset.k); store.set("watch", [...watch]); track("watchlist", {action: "remove", from: "watchlist-page"}); showWatch(); return; }
+    const r = all.find(x => x.key === tr.dataset.k); if (r) goFund(r);
+  };
+}
+
+/* ---------- Dividends page ---------- */
+let dvScope = "all";
+// each table: columns [key, label, numeric?, default direction (1 = low/soonest first)], value getter per key
+const DVSORT = {up: {k: "bc", d: 1}, recent: {k: "pay", d: -1}, top: {k: "yld", d: -1}};
+const DVCOLS = {
+  up: [["name", "Fund", 0, 1], ["bc", "Book close", 0, 1], ["days", "Days left", 1, 1], ["pay", "Payment", 0, 1], ["val", "Baht per unit", 1, -1], ["pct", "% of NAV", 1, -1], ["yld", "Yield, 12 mo", 1, -1]],
+  recent: [["name", "Fund", 0, 1], ["bc", "Book close", 0, -1], ["pay", "Paid", 0, -1], ["val", "Baht per unit", 1, -1], ["pct", "% of NAV", 1, -1], ["yld", "Yield, 12 mo", 1, -1]],
+  top: [["name", "Fund", 0, 1], ["yld", "Yield, 12 mo", 1, -1], ["pct", "Last payout, % of NAV", 1, -1], ["ttm", "Paid, 12 mo (฿/unit)", 1, -1], ["dn", "Payouts, 12 mo", 1, -1], ["pay", "Last payout", 0, -1], ["y1", "1Y return", 1, -1], ["ter", "TER", 1, 1]],
+};
+function dvVal(r, which, k){
+  const d = which === "up" ? r.dnext : r.dlast;
+  if (k === "name") return r.name;
+  if (k === "bc") return d ? d[0] : null;
+  if (k === "pay") return d ? (d[1] || d[0]) : null;
+  if (k === "days") return d ? Math.round((Date.parse(d[0]) - Date.parse(todayISO())) / 864e5) : null;
+  if (k === "val") return d ? d[2] : null;
+  if (k === "pct") return d && r.nav ? d[2] / r.nav * 100 : null;
+  return r[k] ?? null;
+}
+function dvSort(list, which){
+  const {k, d} = DVSORT[which], t = todayISO();
+  const openFirst = which === "up" && k === "bc" && d > 0;   // still-open book closes first, already-closed after
+  return list.slice().sort((a, b) => { if (openFirst) { const ca = a.dnext[0] < t, cb = b.dnext[0] < t; if (ca !== cb) return ca ? 1 : -1; }
+    const x = dvVal(a, which, k), y = dvVal(b, which, k);
+    if (x == null && y == null) return (b.aum || 0) - (a.aum || 0); if (x == null) return 1; if (y == null) return -1;
+    const c = typeof x === "string" ? x.localeCompare(y) : x - y; return c ? c * d : (b.aum || 0) - (a.aum || 0); });
+}
+function dvSortBar(which){
+  const {k, d} = DVSORT[which], cols = DVCOLS[which].filter(c => c[0] !== "name" && c[0] !== "days");
+  const isDate = ["bc", "pay"].includes(k);
+  return `<div class="dvsort" data-tbl="${which}"><span class="sub">Sort by</span>
+    <select aria-label="Sort by">${cols.map(c => `<option value="${c[0]}" ${c[0] === k ? "selected" : ""}>${c[1]}</option>`).join("")}</select>
+    <button type="button" data-dir>${isDate ? (d > 0 ? "Soonest first ↑" : "Latest first ↓") : (d > 0 ? "Lowest first ↑" : "Highest first ↓")}</button></div>`;
+}
+function dvHead(which){
+  const {k, d} = DVSORT[which];
+  return `<thead><tr>${DVCOLS[which].map(([c, l, isNum]) => `<th data-dk="${c}" class="${isNum ? "r" : ""}" aria-sort="${c === k ? (d > 0 ? "ascending" : "descending") : "none"}">${l}</th>`).join("")}</tr></thead>`;
+}
+function showDivs(){
+  document.title = "Dividends · Thai Fund NAV Board";
+  const today = todayISO(), pk = portKeys();
+  const inScope = r => dvScope === "all" || (dvScope === "watch" ? watch.has(r.key) : pk.has(r.key));
+  const tags = r => (watch.has(r.key) ? '<span class="tag">★ watching</span>' : "") + (pk.has(r.key) ? '<span class="tag">in portfolio</span>' : "");
+  const since = isoMinus(today, 45);
+  const up = dvSort(all.filter(r => r.dnext && inScope(r)), "up");
+  const recent = dvSort(all.filter(r => r.dlast && (r.dlast[1] || r.dlast[0]) >= since && inScope(r)), "recent");
+  const top = dvSort(all.filter(r => r.yld > 0 && inScope(r)).sort((a, b) => b.yld - a.yld).slice(0, 30), "top");
+  const pctCell = (r, w) => { const v = dvVal(r, w, "pct"); return v == null ? "–" : v.toFixed(2) + "%"; };
+  const fund = (r, sub) => `<td><b>${esc(r.name)}</b>${tags(r)}<span class="sub" style="display:block">${esc(r.amc)}${sub ? " · " + esc(sub) : ""}</span></td>`;
+  $("#divView").innerHTML = `${pageNav("dividends")}
+  <header class="fhead"><div style="min-width:0"><div class="lbl">From the SEC dividend record</div><h1 class="fname">Dividends</h1>
+    <div class="sub">To receive a payout you must hold units <b>before the book-close date</b>. Thai fund dividends usually have 10% tax withheld. Accumulating classes don't pay out.</div></div></header>
+  <div class="chips" id="dvScope">${[["all", "All funds"], ["watch", "★ My watchlist"], ["port", "My portfolio"]].map(([k, l]) => `<button class="chip" data-s="${k}" aria-pressed="${dvScope === k}">${l}</button>`).join("")}</div>
+
+  <section class="panel"><div class="phead"><h3>Upcoming</h3><span class="sub">Announced dividends not yet paid · ${up.length} fund class${up.length === 1 ? "" : "es"}</span>${up.length > 1 ? dvSortBar("up") : ""}</div>
+    ${up.length ? `<div class="ftwrap"><table class="ftable mtab ptab dvt" data-tbl="up">${dvHead("up")}<tbody>${
+      up.map(r => { const [bc, pay, v] = r.dnext, dl = dvVal(r, "up", "days");
+        return `<tr data-k="${esc(r.key)}">${fund(r, r.th || r.en)}
+        <td>${thDate(bc)}</td><td class="r num">${dl < 0 ? '<span class="sub">closed</span>' : dl === 0 ? "<b>today</b>" : dl}</td><td>${pay ? thDate(pay) : "–"}</td>
+        <td class="r num">${v.toFixed(4)}</td><td class="r num">${pctCell(r, "up")}</td><td class="r num">${fmtYld(r.yld)}</td></tr>`; }).join("")}</tbody></table></div>
+      <div class="sub">"closed" = book already closed, so it's too late to qualify; the payment is still on its way to holders.</div>`
+    : `<div class="sub">No upcoming dividends announced${dvScope === "all" ? "" : " for these funds"} yet. Fund companies usually announce 1–3 weeks before the book-close date.</div>`}
+  </section>
+
+  <section class="panel"><div class="phead"><h3>Recently paid</h3><span class="sub">Last 45 days</span>${recent.length > 1 ? dvSortBar("recent") : ""}</div>
+    ${recent.length ? `<div class="ftwrap"><table class="ftable mtab ptab dvt" data-tbl="recent">${dvHead("recent")}<tbody>${
+      recent.slice(0, 60).map(r => { const [bc, pay, v] = r.dlast;
+        return `<tr data-k="${esc(r.key)}">${fund(r)}<td>${thDate(bc)}</td><td>${pay ? thDate(pay) : "–"}</td>
+        <td class="r num">${v.toFixed(4)}</td><td class="r num">${pctCell(r, "recent")}</td><td class="r num">${fmtYld(r.yld)}</td></tr>`; }).join("")}</tbody></table></div>
+      ${recent.length > 60 ? `<div class="sub">Showing the first 60 of ${recent.length} in this order.</div>` : ""}` : '<div class="sub">No payouts in the last 45 days.</div>'}
+  </section>
+
+  <section class="panel"><div class="phead"><h3>Highest 12-month yield</h3><span class="sub">Top 30 by dividends paid in the last 12 months ÷ today's NAV. Past payouts, not a promise; a high yield can come from a falling NAV.</span>${top.length > 1 ? dvSortBar("top") : ""}</div>
+    ${top.length ? `<div class="ftwrap"><table class="ftable mtab ptab dvt" data-tbl="top">${dvHead("top")}<tbody>${
+      top.map(r => `<tr data-k="${esc(r.key)}">${fund(r, r.theme || r.cat)}
+        <td class="r num"><b>${fmtYld(r.yld)}</b></td><td class="r num">${pctCell(r, "top")}</td><td class="r num">${r.ttm != null ? r.ttm.toFixed(4) : "–"}</td><td class="r num">${r.dn ?? "–"}</td>
+        <td>${r.dlast ? thDate(r.dlast[1] || r.dlast[0]) : "–"}</td><td class="r num">${fmtPct(r.y1)}</td><td class="r num">${fmtFee(r.ter)}</td></tr>`).join("")}</tbody></table></div>`
+    : '<div class="sub">None of these funds paid a dividend in the last 12 months.</div>'}
+  </section>`;
+  const v = $("#divView");
+  v.onclick = e => {
+    const s = e.target.closest("#dvScope [data-s]"); if (s) { dvScope = s.dataset.s; track("dividends-filter", {scope: dvScope}); showDivs(); return; }
+    const th = e.target.closest(".dvt th[data-dk]");
+    if (th) { const w = th.closest("table").dataset.tbl, k = th.dataset.dk, col = DVCOLS[w].find(c => c[0] === k);
+      DVSORT[w] = DVSORT[w].k === k ? {k, d: -DVSORT[w].d} : {k: k === "days" ? "bc" : k, d: col[3]}; track("dividends-sort", {table: w, by: k}); showDivs(); return; }
+    const dir = e.target.closest(".dvsort [data-dir]");
+    if (dir) { const w = dir.closest(".dvsort").dataset.tbl; DVSORT[w].d = -DVSORT[w].d; showDivs(); return; }
+    const tr = e.target.closest(".dvt tbody tr[data-k]"); if (!tr) return;
+    const r = all.find(x => x.key === tr.dataset.k); if (r) { track("dividend-calendar", {fund: r.name}); goFund(r); }
+  };
+  v.onchange = e => {
+    const sel = e.target.closest(".dvsort select"); if (!sel) return;
+    const w = sel.closest(".dvsort").dataset.tbl, col = DVCOLS[w].find(c => c[0] === sel.value);
+    DVSORT[w] = {k: sel.value, d: col[3]}; track("dividends-sort", {table: w, by: sel.value}); showDivs();
+  };
 }
 
 })();
