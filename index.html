@@ -54,7 +54,18 @@ h1 small{display:block;font:500 13px/1.4 var(--body);color:var(--muted);letter-s
 .breadth i{display:block}
 .sub{font-size:12px;color:var(--muted)}
 
-.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-block:8px}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-block:8px}
+/* search + filters + tabs stay at the top while scrolling the list; filters fold away until asked for */
+.stickybar{display:flex;flex-direction:column;gap:14px;position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-bottom:10px}
+#stickSentinel{height:0;margin-bottom:-14px}
+.stickybar.stuck{gap:6px;padding-bottom:8px;box-shadow:0 8px 12px -10px rgba(0,0,0,.25)}
+.stickybar.stuck .controls{padding-block:6px 0}
+.stickybar.stuck:not(.showfilters) .filters{display:none}
+.stickybar.stuck .filters{margin-top:0}
+.stickybar.stuck .tabs.big button{padding-block:6px}
+.stuckonly{display:none;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:6px 12px;font-size:13px;font-weight:600;cursor:pointer}
+.stickybar.stuck .stuckonly{display:inline-flex}
+.stickybar.stuck .stuckonly.on{border-color:var(--accent);color:var(--accent)}
 .search{flex:1 1 260px;display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:0 12px;min-width:0}
 .search input{border:0;background:transparent;padding:10px 0;width:100%;outline:none;min-width:0}
 select{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:9px 10px;max-width:100%}
@@ -113,6 +124,11 @@ td.fund b{white-space:nowrap}
 .board th.pin,.board td.fund{position:sticky;left:0;z-index:1;background:var(--panel);box-shadow:1px 0 0 var(--line)}
 .board thead th.pin{z-index:3}
 tbody tr:hover td.fund{background:var(--accent-soft)}
+.floathead{position:fixed;z-index:4;overflow:hidden;background:var(--panel);border:1px solid var(--line);border-top:0;border-radius:0 0 10px 10px;box-shadow:0 6px 12px -8px rgba(0,0,0,.25)}
+.floathead table{table-layout:fixed;border-collapse:collapse}
+.floathead thead th{position:static;border-bottom:1px solid var(--line)}
+.floathead thead th.pin{position:sticky;left:0;z-index:3}
+@media (max-width:640px){.floathead{display:none!important}}
 .topscroll{overflow-x:auto;overflow-y:hidden;height:14px;position:sticky;z-index:4;background:var(--bg);border-radius:6px}
 .topscroll div{height:1px}
 .fund b{font:600 14px var(--display);display:block}
@@ -389,7 +405,8 @@ button.danger{background:var(--down)!important;border-color:var(--down)!importan
 .msort button{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:7px 10px;cursor:pointer;font-size:12px}
 .swipe{display:none}
 @media (max-width:640px){
-  .controls{position:static}
+  .stickybar{position:static;box-shadow:none!important}
+  .stickybar .filters{display:flex!important}
   #topScroll{display:none!important}
   .msort{display:inline-flex}
   .swipe{display:inline}
@@ -449,6 +466,8 @@ footer a{color:var(--accent)}
   </section>
 
 
+  <div id="stickSentinel" aria-hidden="true"></div>
+  <div class="stickybar" id="stickyBar">
   <div class="controls">
     <label class="search"><span aria-hidden="true">⌕</span><input id="q" type="search" placeholder="Search fund code, name or AMC — e.g. KFGTECH, ทองคำ, SCB" autocomplete="off"></label>
     <select id="amc" aria-label="Asset management company"><option value="">All AMCs</option></select>
@@ -477,7 +496,9 @@ footer a{color:var(--accent)}
     <span class="msort" id="sortWrap"><span class="sub">Sort by</span><select id="sortSel" aria-label="Sort by"></select><button id="sortDir" type="button"></button></span>
     <label class="trtoggle" title="Adds dividends back, so funds that pay out are not shown as falling on payout day"><input type="checkbox" id="trOn"> Returns include dividends</label>
     <label class="sub" id="oneWrap" hidden><input type="checkbox" id="oneClass" checked> One class per fund</label>
+    <button type="button" class="stuckonly" id="showFilters" aria-expanded="false">Filters ▾</button>
     <span class="sub" id="rankNote" hidden>Score ranks funds against the others currently shown. Filter to one theme first to compare like with like.</span>
+  </div>
   </div>
   <details class="weights" id="weights" hidden>
     <summary>Ranking weights <span class="sub" id="wSummary"></span></summary>
@@ -499,6 +520,7 @@ footer a{color:var(--accent)}
     <div id="mBody" class="mlist"></div>
   </div>
   <div class="topscroll" id="topScroll" aria-hidden="true"><div></div></div>
+  <div class="floathead" id="floatHead" hidden><table><thead></thead></table></div>
   <div class="board">
     <table>
       <thead id="head"></thead>
@@ -734,6 +756,7 @@ function bind(){
   $("#reset").addEventListener("click", () => { Object.assign(st,{q:"",amc:"",pick:"",region:"",type:"",cat:"",tax:""});
     $("#q").value=""; ["#amc","#fRegion","#fType","#fCat","#fTax"].forEach(s=>$(s).value="");
     document.querySelectorAll("[data-pick]").forEach(x=>x.setAttribute("aria-pressed","false")); shown=100; apply(); });
+  bindFloatHead(); bindStickyBar();
   $("#head").addEventListener("click", e => { const th = e.target.closest("th[data-k]"); if(!th) return; const k = th.dataset.k;
     const low = ["name","amc","ter","mgmt","load","sd3y","risk"].includes(k);
     st.dir = st.sort===k ? -st.dir : (low?1:-1); st.sort = k; apply(); });
@@ -960,7 +983,7 @@ function syncTopScroll(){
   const ts = $("#topScroll"), bd = $(".board"), tb = bd && bd.querySelector("table"); if (!ts || !tb) return;
   ts.firstElementChild.style.width = tb.scrollWidth + "px";
   ts.hidden = bd.hidden || tb.scrollWidth <= bd.clientWidth + 1;
-  const ctl = document.querySelector(".controls"); ts.style.top = `calc(env(safe-area-inset-top, 0px) + ${ctl ? ctl.offsetHeight : 0}px)`;
+  const ctl = $("#stickyBar"); ts.style.top = `calc(env(safe-area-inset-top, 0px) + ${ctl && getComputedStyle(ctl).position === "sticky" ? ctl.offsetHeight : 0}px)`;
   ts.scrollLeft = bd.scrollLeft;
 }
 function bindTopScroll(){
@@ -968,6 +991,57 @@ function bindTopScroll(){
   ts.addEventListener("scroll", () => { if (lock) { lock = false; return; } lock = true; bd.scrollLeft = ts.scrollLeft; });
   bd.addEventListener("scroll", () => { if (lock) { lock = false; return; } lock = true; ts.scrollLeft = bd.scrollLeft; });
   window.addEventListener("resize", syncTopScroll);
+}
+
+/* Column headers that stay visible while scrolling down the fund list.
+   The real header sits inside the sideways-scrolling table box, so it can't stick to the page;
+   this copy is pinned under the search bar, kept the same column widths and moved sideways with the table. */
+let fhDirty = true, fhRaf = 0;
+function syncFloatHead(){
+  fhRaf = 0;
+  const fh = $("#floatHead"), bd = $(".board"), head = $("#head"); if (!fh || !bd || !head) return;
+  const phone = matchMedia("(max-width:640px)").matches;
+  const ctl = $("#stickyBar"), ts = $("#topScroll");
+  const top = Math.max(0, ctl && getComputedStyle(ctl).position === "sticky" ? ctl.getBoundingClientRect().bottom : 0) + (ts && !ts.hidden ? ts.offsetHeight : 0);
+  const hr = head.getBoundingClientRect(), br = bd.getBoundingClientRect();
+  const show = !phone && !bd.hidden && !$("#boardView").hidden && head.rows.length && hr.top < top && br.bottom > top + hr.height + 30;
+  if (!show) { if (!fh.hidden) fh.hidden = true; return; }
+  const ft = fh.querySelector("table"), fth = ft.tHead;
+  if (fhDirty || fth.rows.length !== head.rows.length) { fth.innerHTML = head.innerHTML; fhDirty = false; }
+  ft.style.width = bd.querySelector("table").offsetWidth + "px";
+  const src = head.querySelectorAll("th"), dst = fth.querySelectorAll("th");
+  src.forEach((th, i) => { const d = dst[i]; if (!d) return; const w = th.getBoundingClientRect().width + "px"; d.style.width = d.style.minWidth = d.style.maxWidth = w; d.style.boxSizing = "border-box"; });
+  Object.assign(fh.style, {top: top + "px", left: br.left + "px", width: bd.clientWidth + "px"});
+  fh.hidden = false; fh.scrollLeft = bd.scrollLeft;
+}
+const queueFloatHead = () => { if (!fhRaf) fhRaf = requestAnimationFrame(syncFloatHead); };
+function bindStickyBar(){
+  const bar = $("#stickyBar"), sen = $("#stickSentinel"), btn = $("#showFilters");
+  const activeFilters = () => ["#fRegion", "#fType", "#fCat", "#fTax", "#amc"].filter(id => $(id) && $(id).value).length + (st.pick ? 1 : 0);
+  const label = () => { const n = activeFilters(); btn.textContent = (bar.classList.contains("showfilters") ? "Hide filters ▴" : "Filters ▾") + (n ? ` (${n})` : ""); btn.classList.toggle("on", n > 0); };
+  const check = () => {
+    const stuck = sen.getBoundingClientRect().top < -2 && getComputedStyle(bar).position === "sticky";
+    if (stuck !== bar.classList.contains("stuck")) {
+      bar.classList.toggle("stuck", stuck); if (!stuck) bar.classList.remove("showfilters");
+      label(); syncTopScroll(); fhDirty = true; queueFloatHead();
+    }
+  };
+  btn.onclick = () => { bar.classList.toggle("showfilters"); btn.setAttribute("aria-expanded", bar.classList.contains("showfilters")); label(); syncTopScroll(); queueFloatHead(); };
+  window.addEventListener("scroll", check, {passive: true}); window.addEventListener("resize", check);
+  bar.addEventListener("change", label);
+  check();
+}
+function bindFloatHead(){
+  const fh = $("#floatHead"), bd = $(".board");
+  window.addEventListener("scroll", queueFloatHead, {passive: true});
+  window.addEventListener("resize", () => { fhDirty = true; queueFloatHead(); });
+  bd.addEventListener("scroll", () => { if (!fh.hidden) fh.scrollLeft = bd.scrollLeft; }, {passive: true});
+  new MutationObserver(() => { fhDirty = true; queueFloatHead(); }).observe($("#head"), {childList: true, subtree: true, attributes: true});
+  new MutationObserver(queueFloatHead).observe($("#rows"), {childList: true});
+  fh.addEventListener("click", e => {   // tapping a copied heading sorts exactly like the real one
+    const th = e.target.closest("th[data-k]"); if (!th) return;
+    const real = $("#head").querySelector(`th[data-k="${CSS.escape(th.dataset.k)}"]`); if (real) real.click();
+  });
 }
 
 function nameCell(r){
