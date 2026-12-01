@@ -821,7 +821,7 @@ def build():
         page = page.replace('<meta property="og:type"', (
             f'<meta property="og:image" content="{img}">\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n'
             '<meta property="og:image:alt" content="ราคา NAV กองทุนรวมไทยทุกกอง อัปเดตทุกวันจาก ก.ล.ต.">\n'
-            '<meta property="og:locale" content="th_TH">\n<meta name="twitter:card" content="summary_large_image">\n'
+            '<meta name="twitter:card" content="summary_large_image">\n'
             f'<meta name="twitter:image" content="{img}">\n<meta property="og:type"'), 1)
     if "<!doctype" not in page[:200].lower():
         # title, meta tags, fonts and styles belong in <head> (Google reads its tags from there)
@@ -830,11 +830,32 @@ def build():
         page = ('<!doctype html>\n<html lang="th">\n<head>\n<meta charset="utf-8">\n'
                 '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
                 + head + '</head>\n<body>\n' + body + '\n</body>\n</html>\n')
+    if base:  # tell Google the Thai and English pages are the same site in two languages
+        alt = f'<link rel="alternate" hreflang="th" href="{base}">\n<link rel="alternate" hreflang="en" href="{base}en.html">\n<link rel="alternate" hreflang="x-default" href="{base}">\n'
+        page = page.replace('<meta property="og:type"', alt + '<meta property="og:type"', 1)
     (SITE / "index.html").write_text(page, encoding="utf-8")
+    # English copy of the page: same app, English share preview (Facebook/LINE read these tags without running the page)
+    en = page.replace('<html lang="th">', '<html lang="en">', 1).replace('window.PAGE_LANG = "th"', 'window.PAGE_LANG = "en"', 1)
+    en_title = "NAV prices for every Thai mutual fund · Thai Fund NAV Board"
+    en_desc = "Daily NAV prices for every Thai mutual fund from the Thai SEC. Compare returns, fees, dividends and funds that share the same master fund."
+    en = re.sub(r"<title>.*?</title>", f"<title>{en_title}</title>", en, count=1, flags=re.S)
+    for attr, key, val in [("name", "description", en_desc), ("property", "og:title", "NAV prices for every Thai mutual fund, updated daily · Thai Fund NAV Board"),
+                           ("property", "og:description", en_desc), ("property", "og:locale", "en_US"),
+                           ("property", "og:image:alt", "NAV prices for every Thai mutual fund, updated daily from the Thai SEC"),
+                           ("name", "apple-mobile-web-app-title", "Thai Fund NAV")]:
+        en = re.sub(rf'<meta {attr}="{re.escape(key)}" content="[^"]*">', f'<meta {attr}="{key}" content="{val}">', en)
+    en = en.replace("og.png", "og-en.png")
+    if base:
+        en = en.replace(f'<link rel="canonical" href="{base}">', f'<link rel="canonical" href="{base}en.html">', 1)
+        en = en.replace(f'<meta property="og:url" content="{base}">', f'<meta property="og:url" content="{base}en.html">', 1)
+    (SITE / "en.html").write_text(en, encoding="utf-8")
+    if (ROOT / "og-en.png").exists():
+        shutil.copyfile(ROOT / "og-en.png", SITE / "og-en.png")
     if base:  # sitemap for Google Search Console
         (SITE / "sitemap.xml").write_text(
             '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-            f'  <url><loc>{base}</loc><lastmod>{newest}</lastmod><changefreq>daily</changefreq></url>\n</urlset>\n', encoding="utf-8")
+            f'  <url><loc>{base}</loc><lastmod>{newest}</lastmod><changefreq>daily</changefreq></url>\n'
+            f'  <url><loc>{base}en.html</loc><lastmod>{newest}</lastmod><changefreq>daily</changefreq></url>\n</urlset>\n', encoding="utf-8")
     # home-screen app: icons from the repo, plus the app manifest and a small offline helper
     for icon in ("icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png"):
         if (ROOT / icon).exists():

@@ -1,5 +1,5 @@
 <title>ราคา NAV กองทุนรวมไทยทุกกอง · Thai Fund NAV Board</title>
-<script>window.UMAMI_ID = "__UMAMI_ID__";</script>
+<script>window.UMAMI_ID = "__UMAMI_ID__"; window.PAGE_LANG = "th";</script>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="description" content="ราคา NAV กองทุนรวมไทยทุกกอง อัปเดตทุกวันจาก ก.ล.ต. เปรียบเทียบผลตอบแทน 1–10 ปี ค่าธรรมเนียม เงินปันผล และกองทุนที่ลงทุนใน master fund เดียวกัน · Daily NAV, returns, fees and dividends of every Thai mutual fund, from SEC Open Data.">
 <meta name="google-site-verification" content="__GSC_TOKEN__">
@@ -440,6 +440,8 @@ button.danger{background:var(--down)!important;border-color:var(--down)!importan
 .linkbox{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;padding:10px;font:13px var(--mono);background:var(--bg);color:var(--ink);margin-top:6px}
 @media (max-width:640px){.wacts{margin-left:0;width:100%}}
 /* ---------- language switch ---------- */
+.crumb .langsw,.pagenav .langsw{margin-left:auto;align-self:center}
+.crumb{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px}
 html[lang="th"] .lbl,html[lang="th"] thead th,html[lang="th"] td::before,html[lang="th"] .stamp{letter-spacing:0;text-transform:none}
 html[lang="th"] .stamp{font-family:var(--body)}
 .langsw{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel);align-self:flex-start}
@@ -1300,7 +1302,7 @@ async function showFund(r){
     <span class="num">${fmtFee(v)}${max!=null?` <span class="sub">of max ${fmtFee(max)}</span>`:""}</span></div>`;
 
   $("#fundView").innerHTML = `
-  <nav class="crumb"><button class="back" id="back">← All funds</button><span class="sub">Thai Fund NAV Board · ${esc(r.amc)}</span></nav>
+  <nav class="crumb"><button class="back" id="back">← All funds</button><span class="sub">Thai Fund NAV Board · ${esc(r.amc)}</span>${langSwitch()}</nav>
   <header class="fhead">
     <div style="min-width:0">
       <div class="lbl">${esc(r.amc)} · ${esc(r.cat)}${r.theme ? " · " + esc(r.theme) : ""}</div>
@@ -1693,7 +1695,7 @@ async function showCompare(rows){
     scoreAll([r, ...Object.values(best)]); sc[r.key] = r.score; });
   const v = $("#compareView");
   v.innerHTML = `
-  <nav class="crumb"><button class="back" id="cBack">← All funds</button><span class="sub">Thai Fund NAV Board · compare</span></nav>
+  <nav class="crumb"><button class="back" id="cBack">← All funds</button><span class="sub">Thai Fund NAV Board · compare</span>${langSwitch()}</nav>
   <header class="fhead"><div style="min-width:0"><h1 class="fname">Compare funds</h1>
     <div class="sub">${rows.length} of ${MAXC} funds · this page's link opens the same comparison</div>
     ${rows.length ? `<button type="button" class="cmpbtn sharebtn" id="shareCmp">↗ ${L("แชร์การเปรียบเทียบนี้", "Share this comparison")}</button>` : ""}</div>
@@ -2301,7 +2303,7 @@ function askRestore(text){
 function pageNav(curPage){
   const tabs = [["watchlist", "★ Watchlist"], ["dividends", "Dividends"], ["portfolio", "My portfolio"]];
   return `<nav class="crumb pagenav"><button class="back" data-back type="button">← All funds</button>
-    <div class="tabs big" role="tablist">${tabs.map(([k, l]) => `<button type="button" data-go="${k}" aria-pressed="${k === curPage}">${l}</button>`).join("")}</div></nav>`;
+    <div class="tabs big" role="tablist">${tabs.map(([k, l]) => `<button type="button" data-go="${k}" aria-pressed="${k === curPage}">${l}</button>`).join("")}</div>${langSwitch()}</nav>`;
 }
 document.addEventListener("click", e => {
   const g = e.target.closest(".pagenav [data-go]"); if (g) { if (location.hash.slice(1) !== g.dataset.go) navTo(g.dataset.go); return; }
@@ -2531,7 +2533,11 @@ let portScrollBackup = false;
 /* ---------- Thai-first: translation layer ----------
    The page is written in English; when the language is Thai (the default), every label on screen is swapped
    for its Thai version as it appears. Fund names, codes and numbers are left alone. The EN button switches back. */
-const LANG = (() => { try { return localStorage.getItem("tfn.lang") === "en" ? "en" : "th"; } catch { return "th"; } })();
+const PAGE_LANG = window.PAGE_LANG === "en" ? "en" : "th";
+const LANG = (() => { try { const v = localStorage.getItem("tfn.lang"); return v === "en" || v === "th" ? v : PAGE_LANG; } catch { return PAGE_LANG; } })();
+// Thai page = the folder (…/thai-fund-nav/), English page = en.html next to it
+const siteDir = () => location.origin + location.pathname.replace(/[^/]*$/, "");
+const pageFor = lang => siteDir() + (lang === "en" ? "en.html" : "");
 const TH_MON = {Jan: "ม.ค.", Feb: "ก.พ.", Mar: "มี.ค.", Apr: "เม.ย.", May: "พ.ค.", Jun: "มิ.ย.", Jul: "ก.ค.", Aug: "ส.ค.", Sep: "ก.ย.", Oct: "ต.ค.", Nov: "พ.ย.", Dec: "ธ.ค."};
 const TH = {
   // header, summary, search
@@ -2769,11 +2775,16 @@ function trTextNode(n){
   const v = trText(n.nodeValue); if (v != null) n.nodeValue = v; trDone.set(n, n.nodeValue);
 }
 function trAttrs(el){ for (const a of TR_ATTRS) { const v = el.getAttribute(a); if (v && /[A-Za-z]/.test(v)) { const t = trText(v); if (t != null) el.setAttribute(a, t); } } }
+function langSwitch(){
+  return `<div class="langsw notr" role="group" aria-label="Language / ภาษา"><button type="button" data-lang="th" aria-pressed="${LANG === "th"}">TH</button><button type="button" data-lang="en" aria-pressed="${LANG === "en"}">EN</button></div>`;
+}
 function initLang(){
   document.documentElement.lang = LANG;
-  const sw = document.createElement("div"); sw.className = "langsw notr"; sw.setAttribute("role", "group"); sw.setAttribute("aria-label", "Language / ภาษา");
-  sw.innerHTML = `<button type="button" data-lang="th" aria-pressed="${LANG === "th"}">TH</button><button type="button" data-lang="en" aria-pressed="${LANG === "en"}">EN</button>`;
-  sw.onclick = e => { const b = e.target.closest("[data-lang]"); if (!b || b.dataset.lang === LANG) return; try { localStorage.setItem("tfn.lang", b.dataset.lang); } catch {} track("language", {to: b.dataset.lang}); location.reload(); };
+  const tmp = document.createElement("div"); tmp.innerHTML = langSwitch(); const sw = tmp.firstElementChild;
+  document.addEventListener("click", e => { const b = e.target.closest(".langsw [data-lang]"); if (!b || b.dataset.lang === LANG) return; const to = b.dataset.lang;
+    try { localStorage.setItem("tfn.lang", to); } catch {} track("language", {to});
+    // move to the matching page so the address (and anything shared from it) is in the same language
+    const target = pageFor(to) + location.hash; if (target !== location.href) location.href = target; else location.reload(); });
   const top = document.querySelector("header.top"); if (top) top.appendChild(sw);
   if (LANG !== "th") return;
   trNode(document.body); if (document.title) document.title = trText(document.title) || document.title;
@@ -2928,7 +2939,7 @@ function showInAppBanner(){
    Readable links: ?fund=KFGTECH-A  ?compare=KFSMART-A,SCBSET50  ?watch=A,B,C  (fund class names, comma separated).
    Opening one shows that fund / comparison; a shared watchlist can be added to your own in one tap. */
 let sharedWatch = null, sharedPort = null;
-const siteURL = () => location.origin + location.pathname;
+const siteURL = () => pageFor(LANG);
 const shareURL = (key, rows) => siteURL() + "?" + key + "=" + rows.map(r => encodeURIComponent(r.name).replace(/%2C/gi, ",")).join(",");
 function findByName(n){
   const u = String(n || "").trim().toUpperCase(); if (!u) return null;
@@ -2946,7 +2957,7 @@ function handleShareParams(){
     const items = q.get("port").split(",").map(x => { const i = x.lastIndexOf(":"); const r = findByName(i > 0 ? x.slice(0, i) : x); const w = i > 0 ? parseFloat(x.slice(i + 1)) : null; return r ? {r, w: isFinite(w) ? w : null} : null; }).filter(Boolean);
     if (items.length) { sharedPort = items; sharedWatch = items.map(x => x.r); hash = items.length > 1 ? cmpHash(items.slice(0, MAXC).map(x => x.r)) : slugOf(items[0].r); track("shared-open", {type: "portfolio", funds: items.length}); }
   }
-  history.replaceState(null, "", siteURL() + (hash ? "#" + hash : ""));
+  history.replaceState(null, "", location.origin + location.pathname + (hash ? "#" + hash : ""));
 }
 async function shareLink(url, title, kind){
   track("share", {kind});
