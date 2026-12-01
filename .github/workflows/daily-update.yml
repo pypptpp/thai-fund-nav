@@ -4,15 +4,16 @@ on:
   schedule:
     # Twice a day, 10:17 and 20:17 Bangkok time (03:17 and 13:17 UTC).
     # Fund companies send NAVs to the SEC over the next 1-2 business days,
-    # so each run re-downloads the last 7 days to pick up late prices.
+    # so each run re-downloads the last 21 days to pick up late prices
+    # (the SEC sometimes fills in a whole day 1-2 weeks later).
     # GitHub may start scheduled runs late when its servers are busy.
     - cron: "17 3 * * *"
     - cron: "17 13 * * *"
   workflow_dispatch:
     inputs:
       days:
-        description: "How many days back to (re)download (7 = normal daily run, 400 = 13 months, 1830 = 5 years)"
-        default: "7"
+        description: "How many days back to (re)download (21 = normal daily run, 400 = 13 months, 1830 = 5 years)"
+        default: "21"
       from_date:
         description: "Optional: download history starting from this date, e.g. 2016-01-01 (leave empty for normal runs)"
         default: ""
@@ -46,7 +47,7 @@ jobs:
       - name: Download NAVs from SEC
         env:
           SEC_API_KEY: ${{ secrets.SEC_API_KEY }}
-          DAYS: ${{ github.event.inputs.days || '7' }}
+          DAYS: ${{ github.event.inputs.days || '21' }}
           FROM_DATE: ${{ github.event.inputs.from_date }}
           TO_DATE: ${{ github.event.inputs.to_date }}
         run: python update.py fetch
