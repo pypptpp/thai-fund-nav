@@ -122,6 +122,6 @@ You do **not** need to rent a server or a database.
 - Dividends: `/v2/fund/daily-info/dividend-history` (every payout since 1994, ~45 calls) and `/v2/fund/factsheet/dividend-policy` (pays or not, per class), refreshed daily into `data/dividends.json`. Total returns add each payout back on the first NAV date on or after its book-close date, which is when the NAV drops in about 3 of 4 cases checked. The SEC record has gaps (almost nothing for 2021–2023, some payers missing).
 - Master funds: feeder funds' free-text master names are cleaned (Thai "กองทุน", ®, share-class suffixes, umbrella words) and grouped; a shorter name joins a longer one only when the extra words are fund-house/umbrella words. Hedging comes from the fund's FX policy, or from the class name (-H / -UH) when set per class.
 - Factsheet links: `/v2/fund/factsheet/urls` (the fund company's PDF and the SEC's copy for every share class, ~75 calls), refreshed daily into `data/factsheet_links.json` and shown as a **Factsheet PDF** button on each fund page and a row in Compare.
-- Each run re-downloads the last 7 days so late or corrected NAVs are picked up.
+- Each run re-downloads the last 21 days so late or corrected NAVs are picked up (the SEC sometimes completes a day 1–2 weeks later).
 - `update.py build` turns `data/` into the website in `site/` (latest table with 1D/1W/1M/3M/6M/YTD/1Y returns + one history file per fund) and the workflow deploys it to GitHub Pages.
 - Daily files are small (~200 KB) and never rewritten once settled, so the repo grows by roughly 50 MB a year.

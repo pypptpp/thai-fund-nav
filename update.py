@@ -2,7 +2,7 @@
 Thai Mutual Fund NAV — daily updater + site builder.
 Source: SEC Open APIs v2 (api.sec.or.th). Runs in GitHub Actions.
 
-  python update.py fetch [--days N]   pull NAVs for the last N days (default 7)
+  python update.py fetch [--days N]   pull NAVs for the last N days (default 21)
                                       + refresh the fund list, write data/
   python update.py build              turn data/ into the website in site/
 
@@ -888,7 +888,7 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("step", choices=["fetch", "build", "factsheets"])
     ap.add_argument("--factsheets", action="store_true", help="force a factsheet refresh")
-    ap.add_argument("--days", type=int, default=int(os.environ.get("DAYS") or 7))
+    ap.add_argument("--days", type=int, default=int(os.environ.get("DAYS") or 21))
     ap.add_argument("--from", dest="start", default=os.environ.get("FROM_DATE") or None,
                     help="YYYY-MM-DD: download history from this date (overrides --days)")
     ap.add_argument("--to", dest="until", default=os.environ.get("TO_DATE") or None,

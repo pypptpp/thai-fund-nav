@@ -440,6 +440,7 @@ button.danger{background:var(--down)!important;border-color:var(--down)!importan
 .linkbox{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;padding:10px;font:13px var(--mono);background:var(--bg);color:var(--ink);margin-top:6px}
 @media (max-width:640px){.wacts{margin-left:0;width:100%}}
 /* ---------- language switch ---------- */
+.stamp .lag{font-family:var(--body);font-size:11px;color:var(--warn)}
 .crumb .langsw,.pagenav .langsw{margin-left:auto;align-self:center}
 .crumb{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px}
 html[lang="th"] .lbl,html[lang="th"] thead th,html[lang="th"] td::before,html[lang="th"] .stamp{letter-spacing:0;text-transform:none}
@@ -795,7 +796,8 @@ function init(d){
   const nLatest = byDate[d.nav_date] || 0, prev = Object.keys(byDate).filter(x => x < d.nav_date).sort((a,b) => byDate[b] - byDate[a])[0];
   const partial = nLatest < all.length * 0.8 && prev;
   $("#stamp").innerHTML = `<b>NAV ${thDate(d.nav_date)}</b>${partial ? `${nLatest.toLocaleString()} classes so far · most others ${thDate(prev)}<br>` : ""}updated ${esc(d.built.slice(0,16).replace("T"," "))} ICT · ${d.days} days stored`;
-  $("#stamp").title = "Fund companies report each day's NAV to the SEC over the next 1–2 business days. The site re-checks the last 7 days on every update.";
+  $("#stamp").title = "Fund companies report each day's NAV to the SEC over the next few business days. The site re-checks the last 21 days on every update.";
+  $("#stamp").insertAdjacentHTML("beforeend", `<br><span class="lag">${L("ราคาจาก ก.ล.ต. มักช้ากว่าเว็บไซต์ บลจ. 2–3 วันทำการ", "SEC prices usually run 2–3 business days behind fund company websites")}</span>`);
   // pulse
   const latest = all.filter(r => r.date === d.nav_date);
   $("#kCount").textContent = all.length.toLocaleString();
@@ -2568,7 +2570,7 @@ const TH = {
   "Returns include dividends": "รวมเงินปันผลในผลตอบแทน", "Adds dividends back, so funds that pay out are not shown as falling on payout day": "บวกเงินปันผลกลับ เพื่อไม่ให้กองที่จ่ายปันผลดูเหมือนราคาตกในวันจ่าย",
   "Watch": "ติดตาม", "Add to compare": "เพิ่มเพื่อเปรียบเทียบ", "Pays dividends": "จ่ายปันผล",
   "SEC Open Data": "SEC Open Data (ก.ล.ต.)", ". Your watchlist and portfolios are saved only in your own browser.": " · กองที่ติดตามและพอร์ตของคุณเก็บไว้ในเบราว์เซอร์ของคุณเท่านั้น",
-  "Fund companies report each day's NAV to the SEC over the next 1–2 business days. The site re-checks the last 7 days on every update.": "บลจ. รายงาน NAV ของแต่ละวันให้ ก.ล.ต. ภายใน 1–2 วันทำการ เว็บนี้ตรวจข้อมูลย้อนหลัง 7 วันทุกครั้งที่อัปเดต",
+  "Fund companies report each day's NAV to the SEC over the next few business days. The site re-checks the last 21 days on every update.": "บลจ. ทยอยรายงาน NAV ให้ ก.ล.ต. ภายในไม่กี่วันทำการ เว็บนี้ตรวจข้อมูลย้อนหลัง 21 วันทุกครั้งที่อัปเดต",
   // ranking
   "Score": "คะแนน", "TER": "ค่าใช้จ่ายรวม (TER)", "Mgmt fee": "ค่าจัดการ", "Sales fees": "ค่าซื้อ/ขาย", "vs peers 3Y": "เทียบกลุ่ม 3 ปี", "Volatility 3Y": "ความผันผวน 3 ปี",
   "Return / risk": "ผลตอบแทน / ความเสี่ยง", "Risk": "ความเสี่ยง", "One class per fund": "แสดงกองละ 1 คลาส",
