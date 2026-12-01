@@ -814,6 +814,15 @@ def build():
     base = f"https://{repo.split('/')[0].lower()}.github.io/{repo.split('/')[1]}/" if "/" in repo else ""
     if base:
         page = page.replace('<meta property="og:type"', f'<link rel="canonical" href="{base}">\n<meta property="og:url" content="{base}">\n<meta property="og:type"', 1)
+    # share picture for Facebook / LINE / X: og.png from the repo, with its full web address (required by Facebook)
+    if (ROOT / "og.png").exists():
+        shutil.copyfile(ROOT / "og.png", SITE / "og.png")
+        img = (base or "") + "og.png"
+        page = page.replace('<meta property="og:type"', (
+            f'<meta property="og:image" content="{img}">\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n'
+            '<meta property="og:image:alt" content="ราคา NAV กองทุนรวมไทยทุกกอง อัปเดตทุกวันจาก ก.ล.ต.">\n'
+            '<meta property="og:locale" content="th_TH">\n<meta name="twitter:card" content="summary_large_image">\n'
+            f'<meta name="twitter:image" content="{img}">\n<meta property="og:type"'), 1)
     if "<!doctype" not in page[:200].lower():
         # title, meta tags, fonts and styles belong in <head> (Google reads its tags from there)
         cut = page.find('<div class="wrap"')
@@ -826,6 +835,30 @@ def build():
         (SITE / "sitemap.xml").write_text(
             '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
             f'  <url><loc>{base}</loc><lastmod>{newest}</lastmod><changefreq>daily</changefreq></url>\n</urlset>\n', encoding="utf-8")
+    # home-screen app: icons from the repo, plus the app manifest and a small offline helper
+    for icon in ("icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png"):
+        if (ROOT / icon).exists():
+            shutil.copyfile(ROOT / icon, SITE / icon)
+    write(SITE / "manifest.webmanifest", {
+        "name": "ราคา NAV กองทุนรวมไทย · Thai Fund NAV Board", "short_name": "NAV กองทุน", "lang": "th",
+        "description": "ราคา NAV กองทุนรวมไทยทุกกอง อัปเดตทุกวันจาก ก.ล.ต.", "start_url": "./", "scope": "./",
+        "display": "standalone", "background_color": "#f3f5f2", "theme_color": "#0f6b5c",
+        "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+                  {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+                  {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}]})
+    # always fetches fresh; keeps the last page and price table so the app still opens offline
+    (SITE / "sw.js").write_text(f"""// built {newest}
+const C = "tfn-v1";
+self.addEventListener("install", e => self.skipWaiting());
+self.addEventListener("activate", e => e.waitUntil(self.clients.claim()));
+self.addEventListener("fetch", e => {{
+  const r = e.request; if (r.method !== "GET") return;
+  const u = new URL(r.url); if (u.origin !== location.origin) return;
+  if (r.mode === "navigate" || u.pathname.endsWith("/data/latest.json")) {{
+    e.respondWith(fetch(r).then(res => {{ const c = res.clone(); caches.open(C).then(x => x.put(r, c)); return res; }}).catch(() => caches.match(r)));
+  }}
+}});
+""", encoding="utf-8")
     (SITE / ".nojekyll").write_text("")
     log(f"Site built: {len(latest)} fund classes, {len(per_fund)} funds, NAV date {newest}, {len(files)} days of history")
 

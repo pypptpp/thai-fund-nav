@@ -57,6 +57,14 @@ You do **not** need to rent a server or a database.
 ---
 
 ## ใช้งานประจำวัน
+- **ภาษา**: เว็บแสดงภาษาไทยเป็นค่าเริ่มต้น มีปุ่ม TH / EN มุมขวาบน (จำค่าไว้ในเบราว์เซอร์)
+- **ค้นหาด่วน**: ช่องค้นหาใหญ่ใต้ชื่อเว็บ พิมพ์รหัส ชื่อไทย หรือคำทั่วไป เช่น ทองคำ หุ้นเทค ญี่ปุ่น แล้วแตะกองทุนเพื่อเปิดหน้ากองทุนทันที
+- **รายการเริ่มต้น**: เรียงตามกองที่ขึ้นมากที่สุดวันล่าสุด (กองที่ราคาเก่ากว่า 3 วัน เช่น กองไพรเวทที่ประเมินราคาเป็นครั้งคราว และกองเล็กกว่า 50 ล้านบาท จะอยู่ท้ายรายการ)
+- **ตั้งแต่เข้ามาครั้งก่อน**: การ์ดใต้ช่องค้นหา แสดงว่ากองที่ติดตามและพอร์ตขึ้นลงเท่าไรตั้งแต่วันที่เข้าเว็บครั้งก่อน (บวกปันผลที่จ่ายระหว่างนั้นกลับ) · กด × เพื่อซ่อนจนถึงวันถัดไป
+- **แอปบนหน้าจอโฮม**: ไฟล์ไอคอน `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-touch-icon.png` · ระบบสร้าง `manifest.webmanifest` และ `sw.js` ให้เองตอน build · หลังผู้ใช้กด ★ หรือบันทึกการซื้อครั้งแรก จะมีหน้าต่างแนะนำวิธีเพิ่มไปหน้าจอโฮม (Android / iPhone / แอป Facebook-LINE ให้เปิดใน Chrome/Safari ก่อน) แสดงไม่เกิน 2 ครั้ง ห่างกัน 2 สัปดาห์
+- **แชร์และส่งออก**: ปุ่ม ↗ แชร์ ในหน้ากองทุน หน้าเปรียบเทียบ หน้ากองที่ติดตาม และหน้าพอร์ต (พอร์ตแชร์เฉพาะสัดส่วน % ไม่มีจำนวนเงิน) · ลิงก์อ่านง่าย เช่น `?fund=KFGTECH-A`, `?compare=KFSMART-A,SCBSET50`, `?watch=...`, `?port=SCBGOLD:50,KFGTECH-A:33,...` · คนที่เปิดลิงก์กดเพิ่มกองทั้งหมดเข้ากองที่ติดตามได้ในแตะเดียว · ส่งออก CSV (เปิดใน Excel ภาษาไทยได้) และไฟล์สำรอง JSON
+- **แบนเนอร์ในแอป Facebook / LINE / Instagram**: แนะนำให้เปิดในเบราว์เซอร์ เพราะเบราว์เซอร์ในแอปมักไม่เก็บข้อมูล · LINE และ Android มีปุ่มเปิดในเบราว์เซอร์ให้กดได้เลย
+- **ภาพตอนแชร์ลิงก์**: ไฟล์ `og.png` (1200×630) แสดงเป็นรูปเมื่อแชร์ลิงก์เว็บใน Facebook / LINE
 - **ค้นหา**: พิมพ์รหัสกองทุน ชื่อไทย/อังกฤษ หรือชื่อ บลจ.
 - **กรอง**: บลจ., ประเภทกองทุน, SSF / RMF / ThaiESG
 - **เรียงลำดับ**: กดหัวคอลัมน์
@@ -87,7 +95,7 @@ You do **not** need to rent a server or a database.
 สิ่งที่ดูได้ใน Umami: จำนวนผู้เข้าชม, ประเทศ/จังหวัด/เมือง, อุปกรณ์, มาจากไหน (Google, LINE, Facebook),
 หน้ากองทุนที่ถูกเปิดมากที่สุด (`/fund/<รหัสกองทุน>` ในรายงาน Pages) และการใช้ฟังก์ชันต่าง ๆ (รายงาน Events):
 `tab`, `quick-filter`, `filter`, `search`, `compare-add`, `compare-open`, `compare-view`, `watchlist`,
-`master-theme`, `master-open`, `master-search`, `factsheet`, `portfolio-add`, `portfolio-create`, `portfolio-limit`, `portfolio-backup`, `portfolio-restore`, `portfolio-delete`, `dividends-sort`, `dividends-filter`, `watchlist-period`, `chart-period`, `chart-mode`, `sort`, `dividends-toggle`, `dividend-calendar`
+`master-theme`, `master-open`, `master-search`, `factsheet`, `portfolio-add`, `portfolio-create`, `portfolio-limit`, `portfolio-backup`, `portfolio-restore`, `portfolio-delete`, `dividends-sort`, `share`, `shared-open`, `shared-watch-add`, `export`, `inapp-banner`, `inapp-open-browser`, `since-shown`, `since-open`, `install-prompt`, `install-choice`, `app-installed`, `hero-search`, `language`, `dividends-filter`, `watchlist-period`, `chart-period`, `chart-mode`, `sort`, `dividends-toggle`, `dividend-calendar`
 
 ## Google Search Console (ดูว่าคนค้นหาอะไรใน Google แล้วเจอเว็บเรา — ฟรี ไม่ใช้คุกกี้)
 1. ไปที่ https://search.google.com/search-console → **Add property** → เลือกแบบ **URL prefix** → ใส่ `https://pypptpp.github.io/thai-fund-nav/` → Continue
