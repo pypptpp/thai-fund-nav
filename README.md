@@ -58,6 +58,7 @@ You do **not** need to rent a server or a database.
 
 ## ใช้งานประจำวัน
 - **ภาษา**: หน้าหลัก (`/`) เป็นภาษาไทย หน้า `en.html` เป็นภาษาอังกฤษ (ระบบสร้างให้เองตอน build) · ปุ่ม TH / EN อยู่ทุกหน้า กดแล้วย้ายไปหน้าภาษานั้นและจำไว้ · ลิงก์ที่แชร์ตอนใช้ภาษาอังกฤษจะเป็น `en.html?...` ซึ่งแสดงรูปและหัวข้อภาษาอังกฤษใน Facebook/LINE (`og-en.png`) · ไฟล์ CSV ใช้หัวคอลัมน์ตามภาษาที่เลือก
+- **ลดหย่อนภาษี** (แท็บสีเขียว + แบนเนอร์ใต้ช่องค้นหา พร้อมนับถอยหลังถึงวันปิดรับ): สรุปเงื่อนไข RMF / ThaiESG-ThaiESGX / SSF ปีภาษีปัจจุบัน, เครื่องคำนวณภาษีเต็มรูปแบบ (กรอกค่าลดหย่อนทีละรายการ แสดงภาษีแต่ละขั้น ก่อน/หลังซื้อกองทุน ภาษีที่ประหยัดได้เป็นบาทและ % และยอดคืน/จ่ายเพิ่ม) — เกณฑ์ปีภาษี 2569 อยู่ใน `TAXF` และ `taxRun` ของ index.html, ตารางเทียบค่ากลางผลตอบแทนและ TER แต่ละประเภท, กราฟผลตอบแทนเทียบค่าธรรมเนียม, รายชื่อกองทุกกองแยกตามประเภทและสินทรัพย์ · **ทุกต้นปีให้ตรวจเงื่อนไขภาษีที่เปลี่ยน** (แก้ในส่วน `Tax-saving funds` ของ index.html)
 - **ค้นหาด่วน**: ช่องค้นหาใหญ่ใต้ชื่อเว็บ พิมพ์รหัส ชื่อไทย หรือคำทั่วไป เช่น ทองคำ หุ้นเทค ญี่ปุ่น แล้วแตะกองทุนเพื่อเปิดหน้ากองทุนทันที
 - **รายการเริ่มต้น**: เรียงตามกองที่ขึ้นมากที่สุดวันล่าสุด (กองที่ราคาเก่ากว่า 3 วัน เช่น กองไพรเวทที่ประเมินราคาเป็นครั้งคราว และกองเล็กกว่า 50 ล้านบาท จะอยู่ท้ายรายการ)
 - **ตั้งแต่เข้ามาครั้งก่อน**: การ์ดใต้ช่องค้นหา แสดงว่ากองที่ติดตามและพอร์ตขึ้นลงเท่าไรตั้งแต่วันที่เข้าเว็บครั้งก่อน (บวกปันผลที่จ่ายระหว่างนั้นกลับ) · กด × เพื่อซ่อนจนถึงวันถัดไป
@@ -95,7 +96,7 @@ You do **not** need to rent a server or a database.
 สิ่งที่ดูได้ใน Umami: จำนวนผู้เข้าชม, ประเทศ/จังหวัด/เมือง, อุปกรณ์, มาจากไหน (Google, LINE, Facebook),
 หน้ากองทุนที่ถูกเปิดมากที่สุด (`/fund/<รหัสกองทุน>` ในรายงาน Pages) และการใช้ฟังก์ชันต่าง ๆ (รายงาน Events):
 `tab`, `quick-filter`, `filter`, `search`, `compare-add`, `compare-open`, `compare-view`, `watchlist`,
-`master-theme`, `master-open`, `master-search`, `factsheet`, `portfolio-add`, `portfolio-create`, `portfolio-limit`, `portfolio-backup`, `portfolio-restore`, `portfolio-delete`, `dividends-sort`, `share`, `shared-open`, `shared-watch-add`, `export`, `inapp-banner`, `inapp-open-browser`, `since-shown`, `since-open`, `install-prompt`, `install-choice`, `app-installed`, `hero-search`, `language`, `dividends-filter`, `watchlist-period`, `chart-period`, `chart-mode`, `sort`, `dividends-toggle`, `dividend-calendar`
+`master-theme`, `master-open`, `master-search`, `factsheet`, `portfolio-add`, `portfolio-create`, `portfolio-limit`, `portfolio-backup`, `portfolio-restore`, `portfolio-delete`, `dividends-sort`, `share`, `shared-open`, `shared-watch-add`, `export`, `inapp-banner`, `inapp-open-browser`, `since-shown`, `since-open`, `install-prompt`, `install-choice`, `app-installed`, `hero-search`, `tax-promo`, `tax-type`, `tax-sort`, `tax-scatter-open`, `tax-calc-max`, `language`, `dividends-filter`, `watchlist-period`, `chart-period`, `chart-mode`, `sort`, `dividends-toggle`, `dividend-calendar`
 
 ## Google Search Console (ดูว่าคนค้นหาอะไรใน Google แล้วเจอเว็บเรา — ฟรี ไม่ใช้คุกกี้)
 1. ไปที่ https://search.google.com/search-console → **Add property** → เลือกแบบ **URL prefix** → ใส่ `https://pypptpp.github.io/thai-fund-nav/` → Continue
