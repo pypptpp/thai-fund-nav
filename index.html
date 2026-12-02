@@ -483,8 +483,9 @@ button.danger{background:var(--down)!important;border-color:var(--down)!importan
 @media (max-width:900px){.tfcols{grid-template-columns:1fr}}
 @media (max-width:640px){.tfgrid{grid-template-columns:1fr}.tfbr td,.tfbr th{padding:5px 4px}}
 
-.tabs.big .taxtab{background:var(--accent);color:var(--panel);border-color:var(--accent)}
-.tabs.big .taxtab[aria-pressed="true"]{background:var(--ink);border-color:var(--ink)}
+.tabs.big button.pgtab.taxtab{background:var(--accent);color:var(--bg);border-color:var(--accent);font-weight:700}
+.tabs.big button.pgtab.taxtab:hover{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tabs.big button.pgtab.taxtab[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .taxpromo{display:flex;align-items:center;gap:14px;text-decoration:none;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:12px;padding:12px 16px}
 .taxpromo.hot{background:linear-gradient(90deg,var(--accent-soft),var(--panel) 70%)}
 .taxpromo:hover{border-color:var(--accent)}
