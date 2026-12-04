@@ -96,7 +96,7 @@ You do **not** need to rent a server or a database.
 สิ่งที่ดูได้ใน Umami: จำนวนผู้เข้าชม, ประเทศ/จังหวัด/เมือง, อุปกรณ์, มาจากไหน (Google, LINE, Facebook),
 หน้ากองทุนที่ถูกเปิดมากที่สุด (`/fund/<รหัสกองทุน>` ในรายงาน Pages) และการใช้ฟังก์ชันต่าง ๆ (รายงาน Events):
 `tab`, `quick-filter`, `filter`, `search`, `compare-add`, `compare-open`, `compare-view`, `watchlist`,
-`master-theme`, `master-open`, `master-search`, `factsheet`, `portfolio-add`, `portfolio-create`, `portfolio-limit`, `portfolio-backup`, `portfolio-restore`, `portfolio-delete`, `dividends-sort`, `share`, `shared-open`, `shared-watch-add`, `export`, `inapp-banner`, `inapp-open-browser`, `since-shown`, `since-open`, `install-prompt`, `install-choice`, `app-installed`, `hero-search`, `tax-promo`, `tax-type`, `tax-sort`, `tax-scatter-open`, `tax-calc-max`, `language`, `dividends-filter`, `watchlist-period`, `chart-period`, `chart-mode`, `sort`, `dividends-toggle`, `dividend-calendar`
+`master-theme`, `master-open`, `master-search`, `factsheet`, `portfolio-add`, `portfolio-create`, `portfolio-limit`, `portfolio-backup`, `portfolio-restore`, `portfolio-delete`, `dividends-sort`, `share` (kind: fund, compare, watchlist, portfolio, tax, tax-calc, dividends), `shared-open`, `shared-watch-add`, `export`, `inapp-banner`, `inapp-open-browser`, `since-shown`, `since-open`, `install-prompt`, `install-choice`, `app-installed`, `hero-search`, `tax-promo`, `tax-type`, `tax-sort`, `tax-scatter-open`, `tax-calc-max`, `language`, `dividends-filter`, `watchlist-period`, `chart-period`, `chart-mode`, `sort`, `dividends-toggle`, `dividend-calendar`
 
 ## Google Search Console (ดูว่าคนค้นหาอะไรใน Google แล้วเจอเว็บเรา — ฟรี ไม่ใช้คุกกี้)
 1. ไปที่ https://search.google.com/search-console → **Add property** → เลือกแบบ **URL prefix** → ใส่ `https://pypptpp.github.io/thai-fund-nav/` → Continue
@@ -126,3 +126,18 @@ You do **not** need to rent a server or a database.
 - Each run re-downloads the last 21 days so late or corrected NAVs are picked up (the SEC sometimes completes a day 1–2 weeks later).
 - `update.py build` turns `data/` into the website in `site/` (latest table with 1D/1W/1M/3M/6M/YTD/1Y returns + one history file per fund) and the workflow deploys it to GitHub Pages.
 - Daily files are small (~200 KB) and never rewritten once settled, so the repo grows by roughly 50 MB a year.
+
+## Moving to fundfig.com
+
+1. Upload `index.html`, `update.py`, `og.png`, `og-en.png` and `.github/workflows/daily-update.yml` to this repository.
+2. Settings → Secrets and variables → Actions → **Variables** → New variable: `SITE_URL` = `https://fundfig.com/`
+3. Create a new public repository named **move**. Upload `move/index.html` to it as `index.html`. Settings → Pages → Deploy from branch `main`, folder `/ (root)`.
+4. Cloudflare → fundfig.com → DNS → add these records, each set to **DNS only** (grey cloud):
+   - A `@` 185.199.108.153 / 185.199.109.153 / 185.199.110.153 / 185.199.111.153
+   - AAAA `@` 2606:50c0:8000::153 / 2606:50c0:8001::153 / 2606:50c0:8002::153 / 2606:50c0:8003::153
+   - CNAME `www` pypptpp.github.io
+5. This repository → Settings → Pages → Custom domain `fundfig.com` → Save. When the check turns green, tick **Enforce HTTPS**.
+6. Actions → Daily NAV update → Run workflow.
+7. Afterwards: Google Search Console (add fundfig.com, submit `https://fundfig.com/sitemap.xml`), Umami (change the domain), Facebook Sharing Debugger (re-scrape `/` and `/en.html`).
+
+Saved watchlists and portfolios move across automatically on each visitor's first visit to fundfig.com until 2027-06-30. After that date, delete the **move** repository and the "Moving from pypptpp.github.io" script block at the top of `index.html`.

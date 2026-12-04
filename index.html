@@ -1,5 +1,53 @@
 <title>ราคา NAV กองทุนรวมไทยทุกกอง · Thai Fund NAV Board</title>
 <script>window.UMAMI_ID = "__UMAMI_ID__"; window.PAGE_LANG = "th";</script>
+<script>
+/* Moving from pypptpp.github.io/thai-fund-nav to fundfig.com (runs before anything reads saved data).
+   1) Arriving with #import=… from the mover page: merge the visitor's saved watchlist, portfolios and settings.
+   2) First visit on fundfig.com with nothing saved: hop once to the mover on the old address, which reads the
+      old saved data and sends it straight back in the link (#… is never sent to any server).
+   Remove this block after MOVE_UNTIL. */
+(function(){
+  var NEW_HOST = /(^|\.)fundfig\.com$/, MOVER = "https://pypptpp.github.io/move/", MOVE_UNTIL = "2027-06-30", PORT_LIMIT = 2;
+  var KEYS = ["watch","tfn.portfolios.v1","compare","navboard2","weights","tfn.taxForm","tfn.lang","tfn.seen","tfn.lastBackup","tfn.watchNote","tfn.movers"];
+  var ls; try { ls = window.localStorage; ls.getItem("x"); } catch (e) { return; }
+  var get = function(k){ try { return JSON.parse(ls.getItem(k)); } catch (e) { return null; } };
+  var m = location.hash.match(/^#import=([^;]*)(?:;go=(.*))?$/);
+  if (m) {
+    var moved = 0;
+    if (m[1] !== "none") try {
+      var b = m[1].replace(/-/g, "+").replace(/_/g, "/"); while (b.length % 4) b += "=";
+      var pack = JSON.parse(decodeURIComponent(escape(atob(b)))), d = (pack && pack.data) || {};
+      Object.keys(d).forEach(function(k){
+        if (KEYS.indexOf(k) < 0 || typeof d[k] !== "string") return;
+        var mine = ls.getItem(k), theirs; try { theirs = JSON.parse(d[k]); } catch (e) { return; }
+        if (k === "watch" || k === "compare") {               // lists: combine
+          var a = Array.isArray(get(k)) ? get(k) : [], add = Array.isArray(theirs) ? theirs : [];
+          add.forEach(function(x){ if (typeof x === "string" && a.indexOf(x) < 0) a.push(x); });
+          if (k === "compare") a = a.slice(0, 10);
+          ls.setItem(k, JSON.stringify(a)); moved += add.length;
+        } else if (k === "tfn.portfolios.v1") {                // portfolios: keep yours, add the old ones up to the limit
+          var cur = get(k), list = cur && Array.isArray(cur.list) ? cur.list.filter(function(p){ return p.tx && p.tx.length; }) : [];
+          ((theirs && theirs.list) || []).forEach(function(p){ if (p && p.tx && p.tx.length && list.length < PORT_LIMIT && !list.some(function(q){ return q.id === p.id; })) { list.push(p); moved += p.tx.length; } });
+          if (list.length) ls.setItem(k, JSON.stringify({v: 1, active: list[0].id, list: list}));
+        } else if (mine === null) ls.setItem(k, d[k]);        // settings: only if not set here yet
+      });
+    } catch (e) {}
+    ls.setItem("tfn.migrated", JSON.stringify(m[1] === "none" ? "none" : "done"));
+    if (moved) ls.setItem("tfn.movedNotice", JSON.stringify(moved));
+    history.replaceState(null, "", location.pathname + (m[2] ? "#" + decodeURIComponent(m[2]) : ""));
+    return;
+  }
+  if (!NEW_HOST.test(location.hostname) || get("tfn.migrated") || new Date().toISOString().slice(0, 10) > MOVE_UNTIL) return;
+  if (KEYS.some(function(k){ return ls.getItem(k) !== null; })) { ls.setItem("tfn.migrated", JSON.stringify("here")); return; }
+  if (navigator.webdriver || /bot|crawl|spider|slurp|facebookexternalhit|lighthouse|headless|preview|whatsapp|line-poker/i.test(navigator.userAgent)) return;
+  var tries = get("tfn.moveTry") || 0; if (tries >= 2) return;                 // never loop if the mover can't be reached
+  try { if (sessionStorage.getItem("tfn.hop")) return; sessionStorage.setItem("tfn.hop", "1"); } catch (e) {}
+  ls.setItem("tfn.moveTry", JSON.stringify(tries + 1));
+  document.documentElement.style.visibility = "hidden";
+  location.replace(MOVER + "?p=" + encodeURIComponent(location.pathname) + (location.hash.length > 1 ? "&go=" + encodeURIComponent(location.hash.slice(1)) : ""));
+})();
+</script>
+
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="description" content="ราคา NAV กองทุนรวมไทยทุกกอง อัปเดตทุกวันจาก ก.ล.ต. เปรียบเทียบผลตอบแทน 1–10 ปี ค่าธรรมเนียม เงินปันผล และกองทุนที่ลงทุนใน master fund เดียวกัน · Daily NAV, returns, fees and dividends of every Thai mutual fund, from SEC Open Data.">
 <meta name="google-site-verification" content="__GSC_TOKEN__">
@@ -525,6 +573,7 @@ button.danger{background:var(--down)!important;border-color:var(--down)!importan
 @media (max-width:640px){.taxpromo{padding:10px 12px;gap:10px}.tpk{font-size:12px;padding:5px 8px}.tpt b{font-size:14px}.tpt .sub{display:none}}
 /* ---------- language switch ---------- */
 .stamp .lag{font-family:var(--body);font-size:11px;color:var(--warn)}
+.stamp .lag.stale{display:inline-block;margin-top:4px;padding:4px 8px;border-radius:6px;background:color-mix(in srgb,var(--warn) 14%,transparent);font-size:12px;font-weight:600;max-width:34em;text-align:left}
 .crumb .langsw,.pagenav .langsw{margin-left:auto;align-self:center}
 .crumb{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px}
 html[lang="th"] .lbl,html[lang="th"] thead th,html[lang="th"] td::before,html[lang="th"] .stamp{letter-spacing:0;text-transform:none}
@@ -884,7 +933,13 @@ function init(d){
   const partial = nLatest < all.length * 0.8 && prev;
   $("#stamp").innerHTML = `<b>NAV ${thDate(d.nav_date)}</b>${partial ? `${nLatest.toLocaleString()} classes so far · most others ${thDate(prev)}<br>` : ""}updated ${esc(d.built.slice(0,16).replace("T"," "))} ICT · ${d.days} days stored`;
   $("#stamp").title = "Fund companies report each day's NAV to the SEC over the next few business days. The site re-checks the last 21 days on every update.";
-  $("#stamp").insertAdjacentHTML("beforeend", `<br><span class="lag">${L("ราคาจาก ก.ล.ต. มักช้ากว่าเว็บไซต์ บลจ. 2–3 วันทำการ", "SEC prices usually run 2–3 business days behind fund company websites")}</span>`);
+  // working days (Mon–Fri) between the newest price and today in Bangkok
+  const bizGap = (() => { const t = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10); let n = 0;
+    for (let x = new Date(d.nav_date + "T00:00:00Z"); x.toISOString().slice(0, 10) < t; x.setUTCDate(x.getUTCDate() + 1)) { const w = x.getUTCDay(); if (w && w < 6) n++; } return n - 1; })();
+  if (bizGap > 4) {
+    $("#stamp").insertAdjacentHTML("beforeend", `<br><span class="lag stale">${L(`⚠ ก.ล.ต. ยังไม่เผยแพร่ราคาหลัง ${thDate(d.nav_date)} (ช้า ${bizGap} วันทำการ) · เว็บตรวจทุกเช้า–เย็น และจะเติมราคาที่ขาดให้อัตโนมัติเมื่อ ก.ล.ต. อัปเดต`, `⚠ The SEC hasn't published prices after ${new Date(d.nav_date + "T00:00:00").toLocaleDateString("en-GB", {day: "numeric", month: "short", year: "numeric"})} (${bizGap} business days late). The site checks twice a day and will fill the gap automatically once the SEC catches up`)}</span>`);
+    track("stale-data", {days: bizGap});
+  } else $("#stamp").insertAdjacentHTML("beforeend", `<br><span class="lag">${L("ราคาจาก ก.ล.ต. มักช้ากว่าเว็บไซต์ บลจ. 2–3 วันทำการ", "SEC prices usually run 2–3 business days behind fund company websites")}</span>`);
   // pulse
   const latest = all.filter(r => r.date === d.nav_date);
   $("#kCount").textContent = all.length.toLocaleString();
@@ -906,7 +961,8 @@ function init(d){
   opts("#fCat", ["Equity","Fixed Income","Mixed","Alternative","Other"].filter(c=>byCat[c]), st.cat);
   opts("#fTax", TAXES.filter(t=>byTax[t]), st.tax);
   if (st.pick === "Watchlist") st.pick = "";
-  buildWeights(); tiles(); renderTaxPromo(); renderSince(); registerSW(); bindMasters(); bindTopScroll(); bind(); setView(st.view, true);
+  buildWeights(); tiles(); renderTaxPromo(); renderSince();
+  { const n = store.get("tfn.movedNotice", 0); if (n) { store.set("tfn.movedNotice", 0); setTimeout(() => flash(L("ย้าย Watchlist และพอร์ตของคุณมาที่ fundfig.com แล้ว ✓", "Your watchlist and portfolio moved to fundfig.com ✓")), 600); track("moved-in", {}); } } registerSW(); bindMasters(); bindTopScroll(); bind(); setView(st.view, true);
   all.forEach(r => { bySlug[slugOf(r)] = r; });
   window.addEventListener("hashchange", route);
   handleShareParams(); showInAppBanner();
@@ -2998,7 +3054,7 @@ function showInstall(reason){
   if (go) go.onclick = async () => { const p = deferredInstall; if (!p) return; p.prompt(); const r = await p.userChoice.catch(() => ({})); deferredInstall = null; track("install-choice", {outcome: r.outcome || "?"}); hideInstall(); };
 }
 function registerSW(){
-  try { if ("serviceWorker" in navigator && location.protocol === "https:" && /github\.io$/.test(location.hostname)) navigator.serviceWorker.register("sw.js").catch(() => {}); } catch {}
+  try { if ("serviceWorker" in navigator && location.protocol === "https:" && /(github\.io|fundfig\.com)$/.test(location.hostname)) navigator.serviceWorker.register("sw.js").catch(() => {}); } catch {}
 }
 
 

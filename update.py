@@ -810,8 +810,14 @@ def build():
     gsc = re.sub(r"[^0-9A-Za-z_-]", "", os.environ.get("GOOGLE_SITE_VERIFICATION", ""))
     page = page.replace("__GSC_TOKEN__", gsc) if gsc else re.sub(r'<meta name="google-site-verification"[^>]*>\n?', "", page)
     # the site's public address, e.g. https://pypptpp.github.io/thai-fund-nav/
+    # SITE_URL (GitHub variable) wins once you have your own domain, e.g. https://fundfig.com/
     repo = os.environ.get("GITHUB_REPOSITORY", "")
-    base = f"https://{repo.split('/')[0].lower()}.github.io/{repo.split('/')[1]}/" if "/" in repo else ""
+    site_url = (os.environ.get("SITE_URL") or "").strip()
+    if site_url and not re.match(r"^https://[a-z0-9.-]+(/[A-Za-z0-9._/-]*)?$", site_url):
+        log(f"SITE_URL ignored (should look like https://fundfig.com/): {site_url}"); site_url = ""
+    base = (site_url.rstrip("/") + "/") if site_url else (f"https://{repo.split('/')[0].lower()}.github.io/{repo.split('/')[1]}/" if "/" in repo else "")
+    if site_url:  # tells GitHub Pages the custom domain too (harmless if already set in Settings → Pages)
+        (SITE / "CNAME").write_text(re.sub(r"^https://([^/]+).*$", r"\1", site_url) + "\n")
     if base:
         page = page.replace('<meta property="og:type"', f'<link rel="canonical" href="{base}">\n<meta property="og:url" content="{base}">\n<meta property="og:type"', 1)
     # share picture for Facebook / LINE / X: og.png from the repo, with its full web address (required by Facebook)
