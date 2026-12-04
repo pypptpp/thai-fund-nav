@@ -467,6 +467,10 @@ button.danger{background:var(--down)!important;border-color:var(--down)!importan
 .tfscroll{overflow-x:auto;min-width:0}
 .tfcols > div{min-width:0}
 .taxsub{margin-top:-4px}
+.tside{display:flex;flex-direction:column;align-items:flex-end;gap:8px;align-self:flex-start}
+.pshare-btn{white-space:nowrap;align-self:flex-start}
+.tside .pshare-btn{align-self:flex-end}
+@media (max-width:640px){.tside{align-items:stretch;width:100%}.tside .pshare-btn{align-self:flex-start}}
 .taxcta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;text-decoration:none;color:var(--ink);background:var(--panel);border:1px dashed var(--accent);border-radius:12px;padding:14px 18px}
 .taxcta:hover{border-style:solid}
 .taxcta b{font-size:16px}
@@ -2548,7 +2552,8 @@ function showDivs(){
   const fund = (r, sub) => `<td><b>${esc(r.name)}</b>${tags(r)}<span class="sub" style="display:block">${esc(r.amc)}${sub ? " · " + esc(sub) : ""}</span></td>`;
   $("#divView").innerHTML = `${pageNav("dividends")}
   <header class="fhead"><div style="min-width:0"><div class="lbl">From the SEC dividend record</div><h1 class="fname">Dividends</h1>
-    <div class="sub">To receive a payout you must hold units <b>before the book-close date</b>. Thai fund dividends usually have 10% tax withheld. Accumulating classes don't pay out.</div></div></header>
+    <div class="sub">To receive a payout you must hold units <b>before the book-close date</b>. Thai fund dividends usually have 10% tax withheld. Accumulating classes don't pay out.</div></div>
+    <button type="button" class="cmpbtn pshare-btn" id="divShare">↗ ${L("แชร์หน้านี้", "Share this page")}</button></header>
   <div class="chips" id="dvScope">${[["all", "All funds"], ["watch", "★ My watchlist"], ["port", "My portfolio"]].map(([k, l]) => `<button class="chip" data-s="${k}" aria-pressed="${dvScope === k}">${l}</button>`).join("")}</div>
 
   <section class="panel"><div class="phead"><h3>Upcoming</h3><span class="sub">Announced dividends not yet paid · ${up.length} fund class${up.length === 1 ? "" : "es"}</span>${up.length > 1 ? dvSortBar("up") : ""}</div>
@@ -2577,6 +2582,7 @@ function showDivs(){
     : '<div class="sub">None of these funds paid a dividend in the last 12 months.</div>'}
   </section>`;
   const v = $("#divView");
+  $("#divShare").onclick = () => shareLink(siteURL() + "#dividends", L("ปฏิทินปันผลกองทุนรวม · กองที่กำลังจะจ่ายและอัตราปันผลสูงสุด", "Thai fund dividend calendar · upcoming payouts and top yields"), "dividends");
   v.onclick = e => {
     const s = e.target.closest("#dvScope [data-s]"); if (s) { dvScope = s.dataset.s; track("dividends-filter", {scope: dvScope}); showDivs(); return; }
     const th = e.target.closest(".dvt th[data-dk]");
@@ -3152,7 +3158,8 @@ function showTax(mode = "funds"){
     <h1 class="fname">${L("กองทุนลดหย่อนภาษี", "Tax-saving funds")}</h1>
     <div class="sub">${L("เทียบ RMF, ThaiESG/ThaiESGX และ SSF ทุกกองจากข้อมูล ก.ล.ต. ทั้งผลตอบแทนและค่าธรรมเนียม พร้อมคำนวณว่าคุณประหยัดภาษีได้เท่าไร",
       "Every RMF, ThaiESG/ThaiESGX and SSF fund from SEC data, compared by return and fees, plus how much tax you could save.")}</div></div>
-    ${dl >= 0 ? `<div class="tdead"><b class="num">${dl}</b><span>${L(`วันก่อนปิดรับซื้อ<br>(ประมาณ 30 ธ.ค. ${be})`, `days to the year-end<br>cut-off (around 30 Dec)`)}</span></div>` : ""}</header>
+    <div class="tside">${dl >= 0 ? `<div class="tdead"><b class="num">${dl}</b><span>${L(`วันก่อนปิดรับซื้อ<br>(ประมาณ 30 ธ.ค. ${be})`, `days to the year-end<br>cut-off (around 30 Dec)`)}</span></div>` : ""}
+      <button type="button" class="cmpbtn pshare-btn" id="taxShare">↗ ${L("แชร์หน้านี้", "Share this page")}</button></div></header>
   <div class="tabs big taxsub" role="tablist">
     <button type="button" data-sub="tax" aria-pressed="${mode !== "calc"}">${L("ค้นหากองทุน", "Find funds")}</button>
     <button type="button" data-sub="tax-calc" aria-pressed="${mode === "calc"}">${L("คำนวณภาษี", "Tax calculator")}</button></div>
@@ -3209,6 +3216,9 @@ function showTax(mode = "funds"){
     <div class="ftwrap"><table class="ftable mtab ptab ttable" id="tTable"></table></div>
     <div id="tMore"></div>
   </section>`}`;
+  $("#taxShare").onclick = () => shareLink(siteURL() + "#" + (mode === "calc" ? "tax-calc" : "tax"),
+    mode === "calc" ? L(`คำนวณภาษี ${be} · ซื้อ RMF / ThaiESG แล้วประหยัดภาษีได้เท่าไร`, `Income tax calculator ${yr} · how much RMF / ThaiESG saves you`)
+                    : L(`กองทุนลดหย่อนภาษี ${be} · เทียบ RMF ThaiESG ผลตอบแทนและค่าธรรมเนียมทุกกอง`, `Tax-saving funds ${yr} · every RMF and ThaiESG compared by return and fees`), mode === "calc" ? "tax-calc" : "tax");
   $("#taxView").querySelector(".taxsub").onclick = e => { const b = e.target.closest("[data-sub]"); if (b && b.getAttribute("aria-pressed") !== "true") { track("tax-subtab", {to: b.dataset.sub}); navTo(b.dataset.sub); } };
   if (mode === "calc") { bindTaxCalc(); calcTax(); } else { bindTax(); fitTaxPeriod(); drawTaxList(); drawTaxScatter(); }
 }
