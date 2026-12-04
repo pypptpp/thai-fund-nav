@@ -474,6 +474,9 @@ button.danger{background:var(--down)!important;border-color:var(--down)!importan
 
 /* ---------- in-app banner, sharing ---------- */
 .iabanner{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fff7e0;color:#4a3a10;border-bottom:1px solid #f0d98a;padding:10px max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px));font-size:14px;line-height:1.45;padding-top:calc(10px + env(safe-area-inset-top,0px))}
+.iabanner.moved{background:#e6f4ee;color:#0f3d33;border-bottom-color:#a9d8c6}
+@media (prefers-color-scheme:dark){html:not([data-theme=light]) .iabanner.moved{background:#123129;color:#cfeee2;border-bottom-color:#25584a}}
+html[data-theme=dark] .iabanner.moved{background:#123129;color:#cfeee2;border-bottom-color:#25584a}
 .iatext{flex:1 1 240px;min-width:0}
 .iago{background:var(--accent);color:#fff;text-decoration:none;font-weight:600;border-radius:8px;padding:7px 12px;white-space:nowrap}
 .iax{border:0;background:transparent;color:inherit;font-size:22px;line-height:1;cursor:pointer;padding:2px 6px}
@@ -962,7 +965,7 @@ function init(d){
   opts("#fTax", TAXES.filter(t=>byTax[t]), st.tax);
   if (st.pick === "Watchlist") st.pick = "";
   buildWeights(); tiles(); renderTaxPromo(); renderSince();
-  { const n = store.get("tfn.movedNotice", 0); if (n) { store.set("tfn.movedNotice", 0); setTimeout(() => flash(L("ย้าย Watchlist และพอร์ตของคุณมาที่ fundfig.com แล้ว ✓", "Your watchlist and portfolio moved to fundfig.com ✓")), 600); track("moved-in", {}); } } registerSW(); bindMasters(); bindTopScroll(); bind(); setView(st.view, true);
+  { const n = store.get("tfn.movedNotice", 0); if (n) { store.set("tfn.movedNotice", 0); showMovedBanner(); track("moved-in", {}); } } registerSW(); bindMasters(); bindTopScroll(); bind(); setView(st.view, true);
   all.forEach(r => { bySlug[slugOf(r)] = r; });
   window.addEventListener("hashchange", route);
   handleShareParams(); showInAppBanner();
@@ -3064,6 +3067,20 @@ function registerSW(){
 function inAppName(){
   const ua = navigator.userAgent;
   return /Line\//i.test(ua) ? "LINE" : /Instagram/i.test(ua) ? "Instagram" : /FBAN|FBAV|FB_IAB/i.test(ua) ? "Facebook" : /TikTok|musical_ly/i.test(ua) ? "TikTok" : /Twitter/i.test(ua) ? "X" : "";
+}
+// one-time notice after a visitor's saved data came across from pypptpp.github.io
+function showMovedBanner(){
+  const w = (store.get("watch", []) || []).length, pf = ((store.get(PKEY, null) || {}).list || []).filter(p => p.tx && p.tx.length);
+  const parts = [];
+  if (w) parts.push(L(`Watchlist ${w} กองทุน`, `your watchlist (${w} fund${w > 1 ? "s" : ""})`));
+  if (pf.length) parts.push(L(`พอร์ต ${pf.length} พอร์ต`, `${pf.length} portfolio${pf.length > 1 ? "s" : ""}`));
+  const what = parts.length ? parts.join(L(" และ", " and ")) : L("การตั้งค่าของคุณ", "your settings");
+  const bar = document.createElement("div"); bar.className = "iabanner moved"; bar.setAttribute("role", "status");
+  bar.innerHTML = `<span class="iatext">${L(`✓ เว็บย้ายมาที่ <b>fundfig.com</b> แล้ว — เราย้าย ${what} มาให้เรียบร้อยแล้ว ใช้งานต่อได้เลย (ข้อมูลยังเก็บในเบราว์เซอร์นี้เท่านั้น)`,
+    `✓ We've moved to <b>fundfig.com</b> — ${what} came with you. Carry on as usual (still saved in this browser only).`)}</span>
+    <button type="button" class="iax" aria-label="${L("ปิด", "Close")}">×</button>`;
+  bar.querySelector(".iax").onclick = () => bar.remove();
+  document.body.prepend(bar);
 }
 function showInAppBanner(){
   const app = inAppName(); if (!app) return;
