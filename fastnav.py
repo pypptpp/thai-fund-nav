@@ -33,16 +33,16 @@ SOURCES = [
     {"key": "krungsri", "amc": "Krungsri", "enabled": True,
      "urls": ["https://www.krungsriasset.com/TH/Nav", "https://www.krungsriasset.com/EN/Nav"]},
     {"key": "kasset", "amc": "Kasikorn", "enabled": True,
-     "urls": ["https://www.kasikornasset.com/kasset/th/mutual-fund/nav/Pages/index.aspx"]},
+     "urls": ["https://www.kasikornasset.com/kasset/th/mutual-fund/nav/Pages/index.aspx"]
+             + [f"https://www.kasikornasset.com/kasset/th/mutual-fund/nav/Pages/listing.aspx?group_code={g}&keyword=" for g in range(1, 9)]},
     {"key": "scbam", "amc": "Scb", "enabled": True,
-     "urls": ["https://www.scbam.com/th/fund/nav/", "https://www.scbam.com/en/fund/nav/"]},
+     "urls": ["https://www.scbam.com/th/", "https://www.scbam.com/th/fund/"]},
     {"key": "bblam", "amc": "Bbl", "enabled": True,
-     "urls": ["https://www.bblam.co.th/en/products/mutual-funds/historical-daily-navs",
-              "https://www.bangkokbank.com/th-TH/Personal/Save-And-Invest/Mutual-Funds/Fund-Prices"]},
+     "urls": ["https://www.bangkokbank.com/th/personal/save-and-invest/mutual-funds/fund-prices"]},
     {"key": "ktam", "amc": "Krung Thai", "enabled": True,
      "urls": ["https://smarttrade.ktam.co.th/smarttrade/smarttradeweb/index.php?page=mutualfund"]},
     {"key": "kkpam", "amc": "Kiatnakin Phatra", "enabled": True,
-     "urls": ["https://am.kkpfg.com/th/home"]},
+     "urls": ["https://am.kkpfg.com/th/home"]},  # answers "403 Forbidden" to automated visitors
 ]
 
 MAX_JUMP = 0.30          # reject prices more than 30% away from the last SEC price
@@ -273,7 +273,7 @@ def collect(probe=False):
                             for j in jsons:
                                 if j["size"] > 300:
                                     log(f"   data {j['status']} {j['size']}B {j['url'][:160]}")
-                                    log("      ", re.sub(r"\s+", " ", j["start"][:500]))
+                                    log("      ", re.sub(r"\s+", " ", j["start"][:500 if "FundPrice" not in j["url"] else 1500]))
                             for t, h in page.evaluate(JS_LINKS)[:25]:
                                 log("   link:", t[:50], h[:150])
                             log("   text:", re.sub(r"\s+", " ", page.evaluate("() => document.body ? document.body.innerText : ''"))[:1200])
