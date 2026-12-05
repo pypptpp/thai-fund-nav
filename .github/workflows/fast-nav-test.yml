@@ -1,0 +1,36 @@
+name: Fast prices test (no changes to the site)
+
+# Test run of the fund-company price collector. It only reads the fund companies'
+# price pages and saves a report plus page snapshots you can download from the run page.
+# It does not change the data or the website.
+on:
+  push:
+    branches: [fastnav]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install the hidden browser
+        run: |
+          pip install playwright==1.48.0
+          python -m playwright install --with-deps chromium
+      - name: Read the fund companies' price pages
+        run: python fastnav.py collect --probe
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fast-prices-probe
+          path: |
+            probe/
+            data/fast/
+          retention-days: 7
