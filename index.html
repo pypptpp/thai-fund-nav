@@ -658,11 +658,86 @@ footer a{color:var(--accent)}
   .stamp{text-align:left}
 }
 @media (prefers-reduced-motion:no-preference){.fpage{animation:in .2s ease-out}@keyframes in{from{transform:translateY(8px);opacity:.4}}}
+
+/* ---------- FundFig release 2: site header, phone tab bar, hero, view switch, filter chips ---------- */
+:root{--hero:#FFF6E5}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--hero:#17402F}}
+:root[data-theme="dark"]{--hero:#17402F}
+.sitehead{background:var(--panel);border-bottom:1px solid var(--line);margin-left:calc(-1 * max(16px,env(safe-area-inset-left,0px)));margin-right:calc(-1 * max(16px,env(safe-area-inset-right,0px)));padding:0 max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px));padding-top:env(safe-area-inset-top,0px)}
+.shin{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:12px 22px;padding:12px 0;flex-wrap:wrap}
+.sitehead .brand{font:800 25px/1 var(--display);text-decoration:none;color:var(--ink)}
+.sitenav{display:flex;flex-wrap:wrap;align-items:center;gap:2px 20px;margin-left:auto}
+.sitenav a{color:var(--ink);text-decoration:none;font-weight:600;font-size:15px;padding:9px 1px 6px;border-bottom:3px solid transparent;display:inline-flex;align-items:center;gap:6px}
+.sitenav a:hover{color:var(--accent)}
+.sitenav a[aria-current="page"]{border-bottom-color:var(--accent)}
+.navbadge{background:var(--accent);color:var(--bg);font-size:11px;font-weight:800;padding:2px 7px;border-radius:999px;line-height:1.4}
+.langslot{display:flex;align-items:center}
+.herobox{background:var(--hero);border-radius:22px;padding:26px 30px;display:flex;flex-direction:column;gap:16px}
+.herobox h1{font-size:clamp(28px,4.2vw,44px);font-weight:800;letter-spacing:-.03em;line-height:1.12}
+.herobox h1 .hl{color:var(--accent)}
+.herobox .herosearch{background:var(--panel)}
+.herobox header.top{flex-direction:column;align-items:flex-start;gap:10px}
+.herobox .stamp{text-align:left}
+.taxpromo{border-left-width:5px;border-radius:14px;padding:14px 20px}
+.tile{border-radius:14px;padding:12px 14px;gap:3px}
+.tile b{font-weight:700}
+.tile .num{font-size:20px;font-weight:600}
+.tile .bar{height:6px;border-radius:3px}
+.allh{margin:10px 0 -6px;font:800 22px/1.2 var(--display);letter-spacing:-.01em}
+#viewTabs{display:inline-flex;flex-wrap:wrap;gap:4px;background:var(--line);padding:4px;border-radius:12px}
+#viewTabs button{border:0;border-radius:9px;background:transparent;color:var(--ink);padding:8px 16px;font-size:14px;font-weight:700}
+#viewTabs button[aria-pressed="true"]{background:var(--panel);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.selects #reset{display:none!important}
+.chiprow{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.chiprow .cnt{font-weight:700;font-size:13px}
+#chips{display:contents}
+.chip{display:inline-flex;align-items:center;gap:2px;background:var(--accent-soft);color:var(--accent);font-weight:700;font-size:13px;border-radius:999px;padding:0 4px 0 12px;min-height:32px}
+.chip button{border:0;background:none;color:inherit;font-size:18px;line-height:1;min-width:30px;min-height:30px;cursor:pointer;border-radius:999px}
+.chip button:hover{background:var(--panel)}
+.clearall{border:0;background:none;color:var(--accent);font-weight:700;font-size:13px;cursor:pointer;text-decoration:underline;padding:6px 4px}
+.tabbar{display:none}
+.moremenu{position:fixed;right:max(12px,env(safe-area-inset-right,0px));bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:31;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:6px;display:flex;flex-direction:column;min-width:210px}
+.moremenu a{padding:13px 14px;border-radius:10px;color:var(--ink);text-decoration:none;font-weight:600}
+.moremenu a:hover,.moremenu a[aria-current="page"]{background:var(--accent-soft);color:var(--accent)}
+@media (max-width:720px){
+  .sitenav{display:none}
+  .langslot{margin-left:auto}
+  .shin{padding:10px 0}
+  .sitehead .brand{font-size:22px}
+  .tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--panel);border-top:1px solid var(--line);padding:4px max(6px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(6px,env(safe-area-inset-left,0px))}
+  .tabbar a,.tabbar button{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 0 4px;min-height:50px;font:700 11px/1.2 var(--body);color:var(--muted);text-decoration:none;border:0;background:none;cursor:pointer;text-align:center}
+  .tabbar svg{width:22px;height:22px;flex-shrink:0}
+  .tabbar [aria-current="page"],.tabbar [aria-expanded="true"],.tabbar .on{color:var(--accent)}
+  body{padding-bottom:calc(74px + env(safe-area-inset-bottom,0px))}
+  .tray{bottom:calc(62px + env(safe-area-inset-bottom,0px))}
+  .toast{bottom:calc(160px + env(safe-area-inset-bottom,0px))}
+  .herobox{padding:20px 18px;border-radius:18px;gap:12px}
+  #viewTabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%}
+  #viewTabs button{padding:10px 4px;font-size:13px}
+  .allh{font-size:19px}
+}
+@media (max-width:640px){
+  .taxpromo{display:grid;grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"k d a" "t d a";column-gap:12px;row-gap:6px;align-items:center}
+  .taxpromo .tpk{grid-area:k;justify-self:start}.taxpromo .tpt{grid-area:t;min-width:0}.taxpromo .tpd{grid-area:d}.taxpromo .tpa{grid-area:a}
+}
 </style>
 
+<header class="sitehead"><div class="shin">
+  <a href="#" class="brand notr" translate="no" data-nav="board" aria-label="FundFig home"><svg class="brandmark" viewBox="0 0 64 64" aria-hidden="true"><path d="M11 53 L5 59" stroke="#12A150" stroke-width="5" stroke-linecap="round"/><path d="M10 54 C8 32 22 14 46 13 C50 12 54 9 60 4 C55 10 52 14 51 18 C50 42 32 56 10 54Z" fill="#12A150"/><path d="M18 45 L25 36 L31 39 L38 29" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="41.5" cy="24.5" r="5" fill="#fff"/></svg><span>Fund<span class="fig">Fig</span></span></a>
+  <nav class="sitenav" aria-label="Pages">
+    <a href="#" data-nav="board">Funds</a>
+    <a href="#tax" data-nav="tax">Tax-saving <span class="navbadge"></span></a>
+    <a href="#watchlist" data-nav="watchlist">★ Watchlist</a>
+    <a href="#dividends" data-nav="dividends">Dividends</a>
+    <a href="#portfolio" data-nav="portfolio">My portfolio</a>
+  </nav>
+  <span class="langslot"></span>
+</div></header>
+
 <div class="wrap" id="boardView">
+  <div class="herobox">
   <header class="top">
-    <h1><span class="brand notr" translate="no"><svg class="brandmark" viewBox="0 0 64 64" aria-hidden="true"><path d="M11 53 L5 59" stroke="#12A150" stroke-width="5" stroke-linecap="round"/><path d="M10 54 C8 32 22 14 46 13 C50 12 54 9 60 4 C55 10 52 14 51 18 C50 42 32 56 10 54Z" fill="#12A150"/><path d="M18 45 L25 36 L31 39 L38 29" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="41.5" cy="24.5" r="5" fill="#fff"/></svg><span>Fund<span class="fig">Fig</span></span></span><small>ราคา NAV กองทุนรวมไทยทุกกอง อัปเดตอัตโนมัติทุกเช้า · Source: SEC Open Data (ก.ล.ต.)</small></h1>
+    <h1>Every Thai fund. <span class="hl">Every day.</span><small>ราคา NAV กองทุนรวมไทยทุกกอง อัปเดตอัตโนมัติทุกเช้า · Source: SEC Open Data (ก.ล.ต.)</small></h1>
     <div class="stamp" id="stamp"><b>Loading…</b></div>
   </header>
 
@@ -672,6 +747,7 @@ footer a{color:var(--accent)}
     <div class="herores" id="hres" hidden></div>
     <div class="herohint sub" id="hhint">Type a fund code, Thai name or fund company, then tap a fund to see its price and returns.</div>
   </section>
+  </div>
 
   <div class="taxpromowrap" id="taxPromo" hidden></div>
   <section class="since" id="since" hidden aria-live="polite"></section>
@@ -690,6 +766,7 @@ footer a{color:var(--accent)}
   </section>
 
 
+  <h2 class="allh">All funds</h2>
   <div id="stickSentinel" aria-hidden="true"></div>
   <div class="stickybar" id="stickyBar">
   <div class="controls">
@@ -703,20 +780,15 @@ footer a{color:var(--accent)}
       <select id="fCat" aria-label="Asset class"><option value="">All asset classes</option></select>
       <select id="fTax" aria-label="Tax-saving"><option value="">Tax-saving: any</option></select>
       <button class="reset" id="reset" hidden>Clear filters</button>
-      <span class="sub" id="count"></span>
     </div>
   </div>
+  <div class="chiprow" id="chipRow" hidden><span class="cnt" id="count"></span><span id="chips"></span><button type="button" class="clearall" id="clearAll">Clear all</button></div>
 
   <div class="viewbar">
     <div class="tabs big" id="viewTabs" role="tablist">
       <button data-v="prices" aria-pressed="true">Prices &amp; returns</button>
       <button data-v="rank" aria-pressed="false">Fees &amp; ranking</button>
       <button data-v="master" aria-pressed="false">Same master fund</button>
-      <span class="tabsep" aria-hidden="true"></span>
-      <button data-go="tax" class="pgtab taxtab" type="button">Tax-saving funds</button>
-      <button data-go="watchlist" class="pgtab" type="button">★ Watchlist</button>
-      <button data-go="dividends" class="pgtab" type="button">Dividends</button>
-      <button data-go="portfolio" class="pgtab myport" type="button">My portfolio</button>
     </div>
     <span class="msort" id="sortWrap"><span class="sub">Sort by</span><select id="sortSel" aria-label="Sort by"></select><button id="sortDir" type="button"></button></span>
     <label class="trtoggle" title="Adds dividends back, so funds that pay out are not shown as falling on payout day"><input type="checkbox" id="trOn"> Returns include dividends</label>
@@ -768,6 +840,17 @@ footer a{color:var(--accent)}
 <main class="wrap fpage" id="portView" hidden></main>
 <main class="wrap fpage" id="watchView" hidden></main>
 <main class="wrap fpage" id="divView" hidden></main>
+<nav class="tabbar" aria-label="Pages">
+  <a href="#" data-nav="board"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7 H19 M5 12 H19 M5 17 H13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Funds</span></a>
+  <a href="#tax" data-nav="tax"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 15 L15 9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="9.5" cy="9.5" r="1.3" fill="currentColor"/><circle cx="14.5" cy="14.5" r="1.3" fill="currentColor"/></svg><span>Tax-saving</span></a>
+  <a href="#watchlist" data-nav="watchlist"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 L14.6 8.8 L21 9.4 L16.2 13.6 L17.6 20 L12 16.7 L6.4 20 L7.8 13.6 L3 9.4 L9.4 8.8Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>Watchlist</span></a>
+  <a href="#portfolio" data-nav="portfolio"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 4 V12 H20" fill="none" stroke="currentColor" stroke-width="2"/></svg><span>Portfolio</span></a>
+  <button type="button" id="moreBtn" aria-expanded="false" aria-controls="moreMenu"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="18" cy="12" r="1.8" fill="currentColor"/></svg><span>More</span></button>
+</nav>
+<div class="moremenu" id="moreMenu" hidden>
+  <a href="#dividends" data-nav="dividends">Dividends</a>
+  <a href="#tax-calc" data-nav="tax-calc">Tax calculator</a>
+</div>
 <main class="wrap fpage" id="taxView" hidden></main>
 <div class="installsheet" id="installSheet" hidden></div>
 <div class="tray" id="tray" hidden></div>
@@ -1041,7 +1124,7 @@ function apply(){
   if (isM) {
     const filtered = st.q||st.amc||st.pick||st.region||st.type||st.cat||st.tax;
     $("#reset").hidden = !filtered; $("#count").textContent = ""; $("#more").hidden = true;
-    $("#topScroll").hidden = true; renderMasters(); return;
+    $("#topScroll").hidden = true; renderChips(); renderMasters(); return;
   }
   if (st.view === "rank") {
     scoreAll(view);
@@ -1064,8 +1147,23 @@ function apply(){
   const filtered = st.q||st.amc||st.pick||st.region||st.type||st.cat||st.tax;
   $("#reset").hidden = !filtered;
   $("#count").textContent = filtered || st.view==="rank" ? `${view.length.toLocaleString()} ${st.view==="rank"&&st.one?"funds":"fund classes"} shown` : "";
+  renderChips();
   render();
 }
+
+/* active filters as removable chips, with Clear all */
+const CHIP_SEL = {q: "#q", amc: "#amc", region: "#fRegion", type: "#fType", cat: "#fCat", tax: "#fTax"};
+function renderChips(){
+  const act = ["q", "pick", "amc", "region", "type", "cat", "tax"].filter(k => st[k]);
+  $("#chips").innerHTML = act.map(k => `<span class="chip">${esc(k === "q" ? `"${$("#q").value.trim() || st.q}"` : st[k])}<button type="button" data-clr="${k}" aria-label="Remove filter">×</button></span>`).join("");
+  $("#clearAll").hidden = !act.length;
+  $("#chipRow").hidden = !act.length && !$("#count").textContent;
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-clr]");
+  if (b) { const k = b.dataset.clr; if (k === "pick") { setPick(st.pick); return; } st[k] = ""; if (CHIP_SEL[k]) $(CHIP_SEL[k]).value = ""; shown = 100; apply(); return; }
+  if (e.target.closest("#clearAll")) $("#reset").click();
+});
 
 function setView(v, first){
   st.view = v;
@@ -1391,6 +1489,7 @@ function goFund(r){
 function goBack(){ if (depth === 1) history.back(); else location.hash = ""; }
 function route(){
   const hs = location.hash.slice(1);
+  setNav(hs);
   const show = id => ["boardView","fundView","compareView","portView","watchView","divView","taxView"].forEach(v => { $("#" + v).hidden = v !== id; });
   const PAGES = {portfolio: ["portView", showPortfolio, "My portfolio"], watchlist: ["watchView", showWatch, "Watchlist"], dividends: ["divView", showDivs, "Dividends"], tax: ["taxView", () => showTax("funds"), "Tax-saving funds"], "tax-calc": ["taxView", () => showTax("calc"), "Tax calculator"]};
   if (PAGES[hs]) {
@@ -1413,6 +1512,28 @@ function route(){
   route.last = ["portfolio", "watchlist", "dividends", "tax", "tax-calc"].includes(hs) ? hs : hs.startsWith("compare") ? "compare" : bySlug[hs] ? "fund" : "board";
   renderTray();
 }
+
+/* site header + phone tab bar: which page is current */
+function setNav(hs){
+  const k = ["tax", "tax-calc", "watchlist", "dividends", "portfolio"].includes(hs) ? hs : "board";
+  document.querySelectorAll("[data-nav]").forEach(a => { if (a.dataset.nav === k || (k === "tax-calc" && a.dataset.nav === "tax" && !a.closest(".moremenu"))) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+  const mb = $("#moreBtn"); if (mb) mb.classList.toggle("on", k === "dividends" || k === "tax-calc");
+  const yr = new Date().getFullYear(); document.querySelectorAll(".navbadge").forEach(b => { b.textContent = LANG === "th" ? yr + 543 : yr; });
+  closeMore();
+}
+function closeMore(){ const m = $("#moreMenu"), b = $("#moreBtn"); if (m) m.hidden = true; if (b) b.setAttribute("aria-expanded", "false"); }
+document.addEventListener("click", e => {
+  const mb = e.target.closest("#moreBtn");
+  if (mb) { const m = $("#moreMenu"), open = m.hidden; m.hidden = !open; mb.setAttribute("aria-expanded", String(open)); return; }
+  if (!e.target.closest("#moreMenu")) closeMore();
+  const a = e.target.closest("[data-nav]"); if (!a) return;
+  e.preventDefault(); closeMore();
+  const k = a.dataset.nav;
+  if (k === "board") { if (location.hash.length > 1) location.hash = ""; else window.scrollTo({top: 0, behavior: "smooth"}); }
+  else if (location.hash.slice(1) !== k) navTo(k);
+  else window.scrollTo({top: 0, behavior: "smooth"});
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeMore(); });
 
 function peerGroup(r){
   if (r.theme) return {label: r.theme + " funds", test: x => x.theme === r.theme};
@@ -1454,7 +1575,7 @@ async function showFund(r){
     <span class="num">${fmtFee(v)}${max!=null?` <span class="sub">of max ${fmtFee(max)}</span>`:""}</span></div>`;
 
   $("#fundView").innerHTML = `
-  <nav class="crumb"><button class="back" id="back">← All funds</button><span class="sub">FundFig · ${esc(r.amc)}</span>${langSwitch()}</nav>
+  <nav class="crumb"><button class="back" id="back">← All funds</button><span class="sub">FundFig · ${esc(r.amc)}</span></nav>
   <header class="fhead">
     <div style="min-width:0">
       <div class="lbl">${esc(r.amc)} · ${esc(r.cat)}${r.theme ? " · " + esc(r.theme) : ""}</div>
@@ -1847,7 +1968,7 @@ async function showCompare(rows){
     scoreAll([r, ...Object.values(best)]); sc[r.key] = r.score; });
   const v = $("#compareView");
   v.innerHTML = `
-  <nav class="crumb"><button class="back" id="cBack">← All funds</button><span class="sub">FundFig · compare</span>${langSwitch()}</nav>
+  <nav class="crumb"><button class="back" id="cBack">← All funds</button><span class="sub">FundFig · compare</span></nav>
   <header class="fhead"><div style="min-width:0"><h1 class="fname">Compare funds</h1>
     <div class="sub">${rows.length} of ${MAXC} funds · this page's link opens the same comparison</div>
     ${rows.length ? `<button type="button" class="cmpbtn sharebtn" id="shareCmp">↗ ${L("แชร์การเปรียบเทียบนี้", "Share this comparison")}</button>` : ""}</div>
@@ -2454,8 +2575,7 @@ function askRestore(text){
 /* ---------- shared page header: back + Watchlist / Dividends / My portfolio ---------- */
 function pageNav(curPage){
   const tabs = [["tax", "Tax-saving funds"], ["watchlist", "★ Watchlist"], ["dividends", "Dividends"], ["portfolio", "My portfolio"]];
-  return `<nav class="crumb pagenav"><button class="back" data-back type="button">← All funds</button>
-    <div class="tabs big" role="tablist">${tabs.map(([k, l]) => `<button type="button" data-go="${k}" aria-pressed="${k === curPage}">${l}</button>`).join("")}</div>${langSwitch()}</nav>`;
+  return `<nav class="crumb pagenav"><button class="back" data-back type="button">← All funds</button></nav>`;
 }
 document.addEventListener("click", e => {
   const g = e.target.closest(".pagenav [data-go]"); if (g) { if (location.hash.slice(1) !== g.dataset.go) navTo(g.dataset.go); return; }
@@ -2694,6 +2814,9 @@ const siteDir = () => location.origin + location.pathname.replace(/[^/]*$/, "");
 const pageFor = lang => siteDir() + (lang === "en" ? "en.html" : "");
 const TH_MON = {Jan: "ม.ค.", Feb: "ก.พ.", Mar: "มี.ค.", Apr: "เม.ย.", May: "พ.ค.", Jun: "มิ.ย.", Jul: "ก.ค.", Aug: "ส.ค.", Sep: "ก.ย.", Oct: "ต.ค.", Nov: "พ.ย.", Dec: "ธ.ค."};
 const TH = {
+  "Every Thai fund.": "กองทุนรวมไทยทุกกอง", "Every day.": "อัปเดตทุกวัน", "Funds": "กองทุน", "Tax-saving": "ลดหย่อนภาษี",
+  "Portfolio": "พอร์ต", "More": "เพิ่มเติม", "Tax calculator": "คำนวณภาษี", "Clear all": "ล้างทั้งหมด", "Remove filter": "ลบตัวกรองนี้",
+  "Pages": "หน้า", "FundFig home": "หน้าแรก FundFig",
   // header, summary, search
   "Find a fund": "ค้นหากองทุน", "Search funds, e.g. KFGTECH": "ค้นหากองทุน เช่น KFGTECH", "Search funds": "ค้นหากองทุน",
   "Type a fund code, Thai name or fund company, then tap a fund to see its price and returns.": "พิมพ์รหัสกองทุน ชื่อภาษาไทย หรือชื่อ บลจ. แล้วแตะกองทุนเพื่อดูราคาและผลตอบแทน",
@@ -2831,6 +2954,7 @@ const TH = {
 };
 // labels with numbers or names inside: [pattern, Thai] (whole text must match)
 const TH_RX = [
+  [/^([\d,]+) fund classes shown$/, "แสดง $1 คลาส"],
   [/^NAV per unit in THB as reported by each AMC to the SEC\..*/, "NAV ต่อหน่วย (บาท) ตามที่ บลจ. รายงานต่อ ก.ล.ต. · ผลตอบแทนคำนวณจาก NAV รายวัน และบวกเงินปันผลกลับเมื่อเปิด \"รวมเงินปันผลในผลตอบแทน\" · ตัวเลข 3, 5, 7 และ 10 ปีเป็นผลตอบแทนทบต้นต่อปี · † คือตัวเลขจาก fact sheet ใช้เมื่อข้อมูลปันผลของกองใน ก.ล.ต. ไม่ครบ · ค่าธรรมเนียม ผลตอบแทนทางการ ค่าเฉลี่ยกลุ่ม ความผันผวน และระดับความเสี่ยง มาจาก fact sheet รายเดือนล่าสุดที่ยื่นต่อ ก.ล.ต. · TER ของกองฟีดเดอร์เป็นของกองไทยเท่านั้น ไม่รวมค่าธรรมเนียมของกองทุนหลัก · คะแนนเป็นเครื่องมือช่วยคัดกรอง ไม่ใช่คำแนะนำการลงทุน · นับจำนวนผู้เข้าชมด้วย Umami ซึ่งไม่ใช้คุกกี้และไม่เก็บข้อมูลส่วนบุคคล · ข้อมูล:"],
   [/^Visits are counted with Umami, which uses no cookies and collects no personal information\.$/, "นับจำนวนผู้เข้าชมด้วย Umami ซึ่งไม่ใช้คุกกี้และไม่เก็บข้อมูลส่วนบุคคล"],
   [/^Data:$/, "ข้อมูล:"],
@@ -2939,7 +3063,7 @@ function initLang(){
     try { localStorage.setItem("tfn.lang", to); } catch {} track("language", {to});
     // move to the matching page so the address (and anything shared from it) is in the same language
     const target = pageFor(to) + location.hash; if (target !== location.href) location.href = target; else location.reload(); });
-  const top = document.querySelector("header.top"); if (top) top.appendChild(sw);
+  const top = document.querySelector(".sitehead .langslot") || document.querySelector("header.top"); if (top) top.appendChild(sw);
   if (LANG !== "th") return;
   trNode(document.body); if (document.title) document.title = trText(document.title) || document.title;
   new MutationObserver(ms => { for (const m of ms) {
