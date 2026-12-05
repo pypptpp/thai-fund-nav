@@ -1,4 +1,4 @@
-<title>ราคา NAV กองทุนรวมไทยทุกกอง · Thai Fund NAV Board</title>
+<title>ราคา NAV กองทุนรวมไทยทุกกอง · FundFig</title>
 <script>window.UMAMI_ID = "__UMAMI_ID__"; window.PAGE_LANG = "th";</script>
 <script>
 /* Moving from pypptpp.github.io/thai-fund-nav to fundfig.com (runs before anything reads saved data).
@@ -54,36 +54,37 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta name="theme-color" content="#0f6b5c">
+<meta name="theme-color" content="#F7F5F0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0E1F18" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="NAV กองทุน">
+<meta name="apple-mobile-web-app-title" content="FundFig">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta property="og:type" content="website">
-<meta property="og:title" content="ราคา NAV กองทุนรวมไทยทุกกอง อัปเดตทุกวัน · Thai Fund NAV Board">
+<meta property="og:title" content="ราคา NAV กองทุนรวมไทยทุกกอง อัปเดตทุกวัน · FundFig">
 <meta property="og:description" content="ราคา NAV กองทุนรวมไทยทุกกอง อัปเดตทุกวัน · เปรียบเทียบผลตอบแทน ค่าธรรมเนียม เงินปันผล">
 <meta property="og:locale" content="th_TH">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bai+Jamjuree:wght@500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Prompt:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
 /* Layout: a quote board — market pulse strip on top, filter rail, one dense sortable board, each fund opens as its own full page (#f-… in the address). */
 :root{
-  --bg:#f3f5f2; --panel:#ffffff; --ink:#18201c; --muted:#5d6a63; --line:#dde3de;
-  --accent:#0f6b5c; --accent-soft:#e0efeb;
-  --up:#15803d; --down:#c2410c; --flat:#7b867f; --warn:#b7791f;
+  --bg:#F7F5F0; --panel:#ffffff; --ink:#10201C; --muted:#5E6A66; --line:#E2DDD3;
+  --accent:#1F7A4D; --accent-soft:#E3F4EA;
+  --up:#1F7A4D; --down:#C0392B; --flat:#7b867f; --warn:#b7791f;
   --c0:#2563eb; --c1:#dc2626; --c2:#059669; --c3:#d97706; --c4:#7c3aed; --c5:#0891b2; --c6:#db2777; --c7:#65a30d; --c8:#475569; --c9:#92400e;
-  --display:"Bai Jamjuree","IBM Plex Sans Thai",system-ui,sans-serif;
-  --body:"IBM Plex Sans Thai",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --display:"Plus Jakarta Sans","Prompt",system-ui,sans-serif;
+  --body:"Plus Jakarta Sans","Prompt",system-ui,-apple-system,"Segoe UI",sans-serif;
   --mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,monospace;
   --shadow:0 12px 40px rgba(16,40,32,.16);
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#101614; --panel:#18201d; --ink:#e7eee9; --muted:#97a69e; --line:#2a3530;
-  --accent:#4fc2a8; --accent-soft:#1d3a33; --up:#4ade80; --down:#fb923c; --flat:#8a978f; --warn:#facc15; --c0:#60a5fa; --c1:#f87171; --c2:#34d399; --c3:#fbbf24; --c4:#a78bfa; --c5:#22d3ee; --c6:#f472b6; --c7:#a3e635; --c8:#cbd5e1; --c9:#fb923c;
+  --bg:#0E1F18; --panel:#16291F; --ink:#E8F0EC; --muted:#9FB3AA; --line:#2A4236;
+  --accent:#6BE38F; --accent-soft:#1F4A33; --up:#6BE38F; --down:#FF7A7A; --flat:#8a978f; --warn:#facc15; --c0:#60a5fa; --c1:#f87171; --c2:#34d399; --c3:#fbbf24; --c4:#a78bfa; --c5:#22d3ee; --c6:#f472b6; --c7:#a3e635; --c8:#cbd5e1; --c9:#fb923c;
   --shadow:0 12px 40px rgba(0,0,0,.5); color-scheme:dark}}
 :root[data-theme="dark"]{
-  --bg:#101614; --panel:#18201d; --ink:#e7eee9; --muted:#97a69e; --line:#2a3530;
-  --accent:#4fc2a8; --accent-soft:#1d3a33; --up:#4ade80; --down:#fb923c; --flat:#8a978f; --warn:#facc15; --c0:#60a5fa; --c1:#f87171; --c2:#34d399; --c3:#fbbf24; --c4:#a78bfa; --c5:#22d3ee; --c6:#f472b6; --c7:#a3e635; --c8:#cbd5e1; --c9:#fb923c;
+  --bg:#0E1F18; --panel:#16291F; --ink:#E8F0EC; --muted:#9FB3AA; --line:#2A4236;
+  --accent:#6BE38F; --accent-soft:#1F4A33; --up:#6BE38F; --down:#FF7A7A; --flat:#8a978f; --warn:#facc15; --c0:#60a5fa; --c1:#f87171; --c2:#34d399; --c3:#fbbf24; --c4:#a78bfa; --c5:#22d3ee; --c6:#f472b6; --c7:#a3e635; --c8:#cbd5e1; --c9:#fb923c;
   --shadow:0 12px 40px rgba(0,0,0,.5); color-scheme:dark}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -109,6 +110,9 @@ button,input,select{font:inherit;color:inherit}
 @media (max-width:640px){.herosearch input{font-size:18px;padding:10px 0}.herores{top:calc(100% - 22px)}}
 header.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px}
 h1{font:700 clamp(24px,4vw,34px)/1.1 var(--display);margin:0;letter-spacing:-.01em;text-wrap:balance}
+.brand{display:inline-flex;align-items:center;gap:.3em;font-weight:800;letter-spacing:-.03em}
+.brandmark{width:1.15em;height:1.15em;flex-shrink:0}
+.brand .fig{color:var(--accent)}
 h1 small{display:block;font:500 13px/1.4 var(--body);color:var(--muted);letter-spacing:0;margin-top:6px}
 .stamp{font:500 12px var(--mono);color:var(--muted);text-align:right}
 .stamp b{display:block;color:var(--ink);font:600 15px var(--display)}
@@ -475,8 +479,8 @@ button.danger{background:var(--down)!important;border-color:var(--down)!importan
 /* ---------- in-app banner, sharing ---------- */
 .iabanner{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fff7e0;color:#4a3a10;border-bottom:1px solid #f0d98a;padding:10px max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px));font-size:14px;line-height:1.45;padding-top:calc(10px + env(safe-area-inset-top,0px))}
 .iabanner.moved{background:#e6f4ee;color:#0f3d33;border-bottom-color:#a9d8c6}
-@media (prefers-color-scheme:dark){html:not([data-theme=light]) .iabanner.moved{background:#123129;color:#cfeee2;border-bottom-color:#25584a}}
-html[data-theme=dark] .iabanner.moved{background:#123129;color:#cfeee2;border-bottom-color:#25584a}
+@media (prefers-color-scheme:dark){html:not([data-theme=light]) .iabanner.moved{background:#1F4A33;color:#E8F0EC;border-bottom-color:#2A4236}}
+html[data-theme=dark] .iabanner.moved{background:#1F4A33;color:#E8F0EC;border-bottom-color:#2A4236}
 .iatext{flex:1 1 240px;min-width:0}
 .iago{background:var(--accent);color:#fff;text-decoration:none;font-weight:600;border-radius:8px;padding:7px 12px;white-space:nowrap}
 .iax{border:0;background:transparent;color:inherit;font-size:22px;line-height:1;cursor:pointer;padding:2px 6px}
@@ -658,7 +662,7 @@ footer a{color:var(--accent)}
 
 <div class="wrap" id="boardView">
   <header class="top">
-    <h1>Thai Fund NAV Board<small>ราคา NAV กองทุนรวมไทยทุกกอง อัปเดตอัตโนมัติทุกเช้า · Source: SEC Open Data (ก.ล.ต.)</small></h1>
+    <h1><span class="brand notr" translate="no"><svg class="brandmark" viewBox="0 0 64 64" aria-hidden="true"><path d="M11 53 L5 59" stroke="#12A150" stroke-width="5" stroke-linecap="round"/><path d="M10 54 C8 32 22 14 46 13 C50 12 54 9 60 4 C55 10 52 14 51 18 C50 42 32 56 10 54Z" fill="#12A150"/><path d="M18 45 L25 36 L31 39 L38 29" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="41.5" cy="24.5" r="5" fill="#fff"/></svg><span>Fund<span class="fig">Fig</span></span></span><small>ราคา NAV กองทุนรวมไทยทุกกอง อัปเดตอัตโนมัติทุกเช้า · Source: SEC Open Data (ก.ล.ต.)</small></h1>
     <div class="stamp" id="stamp"><b>Loading…</b></div>
   </header>
 
@@ -1434,7 +1438,7 @@ function pctile(r, peers, m){
 async function showFund(r){
   cur = r; curSeries = []; curDivs = [];
   if (chartState.m === "tr" && !r.dn) chartState.m = "nav";
-  document.title = `${r.name} · Thai Fund NAV Board`;
+  document.title = `${r.name} · FundFig`;
   const classes = all.filter(x => x.id === r.id).sort((a,b) => (b.aum||0) - (a.aum||0));
   const fundAum = classes.reduce((s,x) => s + (x.aum||0), 0);
   const pg = peerGroup(r), best = {};
@@ -1450,7 +1454,7 @@ async function showFund(r){
     <span class="num">${fmtFee(v)}${max!=null?` <span class="sub">of max ${fmtFee(max)}</span>`:""}</span></div>`;
 
   $("#fundView").innerHTML = `
-  <nav class="crumb"><button class="back" id="back">← All funds</button><span class="sub">Thai Fund NAV Board · ${esc(r.amc)}</span>${langSwitch()}</nav>
+  <nav class="crumb"><button class="back" id="back">← All funds</button><span class="sub">FundFig · ${esc(r.amc)}</span>${langSwitch()}</nav>
   <header class="fhead">
     <div style="min-width:0">
       <div class="lbl">${esc(r.amc)} · ${esc(r.cat)}${r.theme ? " · " + esc(r.theme) : ""}</div>
@@ -1835,7 +1839,7 @@ function corr(a, b){
 
 async function showCompare(rows){
   cmp = rows.map(r => r.key); store.set("compare", cmp);
-  document.title = `Compare ${rows.length} funds · Thai Fund NAV Board`;
+  document.title = `Compare ${rows.length} funds · FundFig`;
   // score each fund inside its own peer group (same as its fund page)
   const sc = {};
   rows.forEach(r => { const pg = peerGroup(r), best = {};
@@ -1843,7 +1847,7 @@ async function showCompare(rows){
     scoreAll([r, ...Object.values(best)]); sc[r.key] = r.score; });
   const v = $("#compareView");
   v.innerHTML = `
-  <nav class="crumb"><button class="back" id="cBack">← All funds</button><span class="sub">Thai Fund NAV Board · compare</span>${langSwitch()}</nav>
+  <nav class="crumb"><button class="back" id="cBack">← All funds</button><span class="sub">FundFig · compare</span>${langSwitch()}</nav>
   <header class="fhead"><div style="min-width:0"><h1 class="fname">Compare funds</h1>
     <div class="sub">${rows.length} of ${MAXC} funds · this page's link opens the same comparison</div>
     ${rows.length ? `<button type="button" class="cmpbtn sharebtn" id="shareCmp">↗ ${L("แชร์การเปรียบเทียบนี้", "Share this comparison")}</button>` : ""}</div>
@@ -2172,7 +2176,7 @@ const PCOLS = [
 
 async function showPortfolio(){
   pfLoad(); const p = pfActive();
-  document.title = "My portfolio · Thai Fund NAV Board";
+  document.title = "My portfolio · FundFig";
   const fids = [...new Set(p.tx.map(t => t.fid))];
   const atLimit = PF.list.length >= PORT_LIMIT;
   $("#portView").innerHTML = `
@@ -2470,7 +2474,7 @@ function wSorted(){
   return watchRows().sort((a, b) => { const x = g(a), y = g(b); if (x == null) return 1; if (y == null) return -1; return (typeof x === "string" ? x.localeCompare(y) : x - y) * wSortD; });
 }
 function showWatch(){
-  document.title = "Watchlist · Thai Fund NAV Board";
+  document.title = "Watchlist · FundFig";
   const rows = wSorted();
   $("#watchView").innerHTML = `${pageNav("watchlist")}
   <header class="fhead"><div style="min-width:0"><div class="lbl">Saved on this device</div><h1 class="fname">★ Watchlist</h1>
@@ -2599,7 +2603,7 @@ function dvHead(which){
   return `<thead><tr>${DVCOLS[which].map(([c, l, isNum]) => `<th data-dk="${c}" class="${isNum ? "r" : ""}" aria-sort="${c === k ? (d > 0 ? "ascending" : "descending") : "none"}">${l}</th>`).join("")}</tr></thead>`;
 }
 function showDivs(){
-  document.title = "Dividends · Thai Fund NAV Board";
+  document.title = "Dividends · FundFig";
   const today = todayISO(), pk = portKeys();
   const inScope = r => dvScope === "all" || (dvScope === "watch" ? watch.has(r.key) : pk.has(r.key));
   const tags = r => (watch.has(r.key) ? '<span class="tag">★ watching</span>' : "") + (pk.has(r.key) ? '<span class="tag">in portfolio</span>' : "");
@@ -3220,7 +3224,7 @@ function renderTaxPromo(){
 }
 
 function showTax(mode = "funds"){
-  document.title = (mode === "calc" ? L("คำนวณภาษีเงินได้ 2569", "Income tax calculator 2026") : L("กองทุนลดหย่อนภาษี RMF ThaiESG SSF", "Tax-saving funds RMF ThaiESG SSF")) + " · Thai Fund NAV Board";
+  document.title = (mode === "calc" ? L("คำนวณภาษีเงินได้ 2569", "Income tax calculator 2026") : L("กองทุนลดหย่อนภาษี RMF ThaiESG SSF", "Tax-saving funds RMF ThaiESG SSF")) + " · FundFig";
   const yr = taxYear(), be = yr + 543, dl = daysToDeadline();
   const stats = TAX_TYPES.map(([t]) => { const rows = taxRows(t);
     return {t, n: rows.length, ter: median(rows.map(r => r.ter > 0 ? r.ter : null)), y1: median(rows.map(r => taxRet(r, "y1"))), y3: median(rows.map(r => taxRet(r, "y3"))),

@@ -842,13 +842,13 @@ def build():
     (SITE / "index.html").write_text(page, encoding="utf-8")
     # English copy of the page: same app, English share preview (Facebook/LINE read these tags without running the page)
     en = page.replace('<html lang="th">', '<html lang="en">', 1).replace('window.PAGE_LANG = "th"', 'window.PAGE_LANG = "en"', 1)
-    en_title = "NAV prices for every Thai mutual fund · Thai Fund NAV Board"
+    en_title = "NAV prices for every Thai mutual fund · FundFig"
     en_desc = "Daily NAV prices for every Thai mutual fund from the Thai SEC. Compare returns, fees, dividends and funds that share the same master fund."
     en = re.sub(r"<title>.*?</title>", f"<title>{en_title}</title>", en, count=1, flags=re.S)
-    for attr, key, val in [("name", "description", en_desc), ("property", "og:title", "NAV prices for every Thai mutual fund, updated daily · Thai Fund NAV Board"),
+    for attr, key, val in [("name", "description", en_desc), ("property", "og:title", "NAV prices for every Thai mutual fund, updated daily · FundFig"),
                            ("property", "og:description", en_desc), ("property", "og:locale", "en_US"),
                            ("property", "og:image:alt", "NAV prices for every Thai mutual fund, updated daily from the Thai SEC"),
-                           ("name", "apple-mobile-web-app-title", "Thai Fund NAV")]:
+                           ("name", "apple-mobile-web-app-title", "FundFig")]:
         en = re.sub(rf'<meta {attr}="{re.escape(key)}" content="[^"]*">', f'<meta {attr}="{key}" content="{val}">', en)
     en = en.replace("og.png", "og-en.png")
     if base:
@@ -867,9 +867,9 @@ def build():
         if (ROOT / icon).exists():
             shutil.copyfile(ROOT / icon, SITE / icon)
     write(SITE / "manifest.webmanifest", {
-        "name": "ราคา NAV กองทุนรวมไทย · Thai Fund NAV Board", "short_name": "NAV กองทุน", "lang": "th",
+        "name": "FundFig · ราคา NAV กองทุนรวมไทย", "short_name": "FundFig", "lang": "th",
         "description": "ราคา NAV กองทุนรวมไทยทุกกอง อัปเดตทุกวันจาก ก.ล.ต.", "start_url": "./", "scope": "./",
-        "display": "standalone", "background_color": "#f3f5f2", "theme_color": "#0f6b5c",
+        "display": "standalone", "background_color": "#F7F5F0", "theme_color": "#F7F5F0",
         "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
                   {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
                   {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}]})
