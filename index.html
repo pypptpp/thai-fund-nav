@@ -696,6 +696,17 @@ footer a{color:var(--accent)}
 .chip button:hover{background:var(--panel)}
 .clearall{border:0;background:none;color:var(--accent);font-weight:700;font-size:13px;cursor:pointer;text-decoration:underline;padding:6px 4px}
 .tabbar{display:none}
+.info{max-width:780px}
+.info .lead{font-size:18px;line-height:1.6;margin:6px 0 4px}
+.info section{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px 22px;margin-top:16px}
+.info h2{font:800 19px/1.3 var(--display);margin:0 0 8px}
+.info p,.info li{line-height:1.7;margin:0 0 8px}
+.info ul{margin:0;padding-left:20px}
+.info .formula{font-family:var(--mono);background:var(--accent-soft);color:var(--ink);border-radius:10px;padding:10px 14px;margin:8px 0;display:block;overflow-x:auto}
+.info .ex{color:var(--muted);font-size:14px}
+.info .namecard{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.info .namecard .brandmark{width:56px;height:56px}
+.footlinks{display:block;margin-top:8px;font-weight:600}
 .moremenu{position:fixed;right:max(12px,env(safe-area-inset-right,0px));bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:31;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:6px;display:flex;flex-direction:column;min-width:210px}
 .moremenu a{padding:13px 14px;border-radius:10px;color:var(--ink);text-decoration:none;font-weight:600}
 .moremenu a:hover,.moremenu a[aria-current="page"]{background:var(--accent-soft);color:var(--accent)}
@@ -832,6 +843,7 @@ footer a{color:var(--accent)}
     Visits are counted with Umami, which uses no cookies and collects no personal information.
     Data: <a href="https://secopendata.sec.or.th" target="_blank" rel="noopener">SEC Open Data</a>.
     Your watchlist and portfolios are saved only in your own browser.
+    <span class="footlinks"><a href="#about" data-nav="about">About FundFig</a> · <a href="#returns" data-nav="returns">How returns are calculated</a></span>
   </footer>
 </div>
 
@@ -840,6 +852,7 @@ footer a{color:var(--accent)}
 <main class="wrap fpage" id="portView" hidden></main>
 <main class="wrap fpage" id="watchView" hidden></main>
 <main class="wrap fpage" id="divView" hidden></main>
+<main class="wrap fpage" id="infoView" hidden></main>
 <nav class="tabbar" aria-label="Pages">
   <a href="#" data-nav="board"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7 H19 M5 12 H19 M5 17 H13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Funds</span></a>
   <a href="#tax" data-nav="tax"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 15 L15 9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="9.5" cy="9.5" r="1.3" fill="currentColor"/><circle cx="14.5" cy="14.5" r="1.3" fill="currentColor"/></svg><span>Tax-saving</span></a>
@@ -850,6 +863,8 @@ footer a{color:var(--accent)}
 <div class="moremenu" id="moreMenu" hidden>
   <a href="#dividends" data-nav="dividends">Dividends</a>
   <a href="#tax-calc" data-nav="tax-calc">Tax calculator</a>
+  <a href="#about" data-nav="about">About FundFig</a>
+  <a href="#returns" data-nav="returns">How returns are calculated</a>
 </div>
 <main class="wrap fpage" id="taxView" hidden></main>
 <div class="installsheet" id="installSheet" hidden></div>
@@ -1490,8 +1505,8 @@ function goBack(){ if (depth === 1) history.back(); else location.hash = ""; }
 function route(){
   const hs = location.hash.slice(1);
   setNav(hs);
-  const show = id => ["boardView","fundView","compareView","portView","watchView","divView","taxView"].forEach(v => { $("#" + v).hidden = v !== id; });
-  const PAGES = {portfolio: ["portView", showPortfolio, "My portfolio"], watchlist: ["watchView", showWatch, "Watchlist"], dividends: ["divView", showDivs, "Dividends"], tax: ["taxView", () => showTax("funds"), "Tax-saving funds"], "tax-calc": ["taxView", () => showTax("calc"), "Tax calculator"]};
+  const show = id => ["boardView","fundView","compareView","portView","watchView","divView","taxView","infoView"].forEach(v => { $("#" + v).hidden = v !== id; });
+  const PAGES = {portfolio: ["portView", showPortfolio, "My portfolio"], watchlist: ["watchView", showWatch, "Watchlist"], dividends: ["divView", showDivs, "Dividends"], about: ["infoView", () => showInfo("about"), "About FundFig"], returns: ["infoView", () => showInfo("returns"), "How returns are calculated"], tax: ["taxView", () => showTax("funds"), "Tax-saving funds"], "tax-calc": ["taxView", () => showTax("calc"), "Tax calculator"]};
   if (PAGES[hs]) {
     const [v, fn, t] = PAGES[hs]; cur = null; show(v); window.scrollTo(0, 0); fn();
     if (route.last !== hs) trackPage("/" + hs, t);
@@ -1509,15 +1524,63 @@ function route(){
     depth = 0; cur = null; show("boardView"); document.title = baseTitle; if (route.last && route.last !== "board") tiles();
     if (away) { if (st.view === "rank") apply(); else render(); requestAnimationFrame(() => window.scrollTo(0, boardScroll)); }
   }
-  route.last = ["portfolio", "watchlist", "dividends", "tax", "tax-calc"].includes(hs) ? hs : hs.startsWith("compare") ? "compare" : bySlug[hs] ? "fund" : "board";
+  route.last = ["portfolio", "watchlist", "dividends", "tax", "tax-calc", "about", "returns"].includes(hs) ? hs : hs.startsWith("compare") ? "compare" : bySlug[hs] ? "fund" : "board";
   renderTray();
+}
+
+
+/* ---------- About FundFig and How returns are calculated ---------- */
+function showInfo(which){
+  const n = all.length.toLocaleString(), f = new Set(all.map(r => r.id)).size.toLocaleString();
+  const about = which === "about";
+  document.title = (about ? L("เกี่ยวกับ FundFig", "About FundFig") : L("วิธีคำนวณผลตอบแทน", "How returns are calculated")) + " · FundFig";
+  const body = about ? `
+  <header class="fhead"><div style="min-width:0"><div class="lbl">${L("เกี่ยวกับเรา", "About")}</div><h1 class="fname">FundFig</h1>
+    <p class="lead">${L(`ราคา NAV กองทุนรวมไทยทุกกอง อัปเดตทุกวัน รวมไว้ในที่เดียว ดูง่าย และใช้ฟรี — ตอนนี้มี ${n} คลาส จาก ${f} กองทุน`, `Every Thai mutual fund's price, updated every day, in one clear place — free to use. Right now that is ${n} fund classes from ${f} funds.`)}</p></div></header>
+  <section><div class="namecard"><svg class="brandmark" viewBox="0 0 64 64" aria-hidden="true"><path d="M11 53 L5 59" stroke="#12A150" stroke-width="5" stroke-linecap="round"/><path d="M10 54 C8 32 22 14 46 13 C50 12 54 9 60 4 C55 10 52 14 51 18 C50 42 32 56 10 54Z" fill="#12A150"/><path d="M18 45 L25 36 L31 39 L38 29" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="41.5" cy="24.5" r="5" fill="#fff"/></svg><div style="flex:1;min-width:220px"><h2>${L("ชื่อ FundFig มาจากไหน", "Where the name comes from")}</h2>
+    <p>${L("<b>Fig = Ficus + Figures</b>", "<b>Fig = Ficus + Figures</b>")}</p></div></div>
+    <p>${L("<b>Ficus</b> คือตระกูลต้นไทรและต้นโพธิ์ ต้นไม้ที่อายุยืนเป็นร้อยปี รากแผ่กว้างและเติบโตต่อเนื่องอย่างอดทน เหมือนการลงทุนระยะยาวที่ดี", "<b>Ficus</b> is the family of the banyan and bodhi trees — trees that live for centuries, spread deep roots and keep growing, patiently. Like good long-term investing.")}</p>
+    <p>${L("<b>Figures</b> คือตัวเลข — เราอยากให้ตัวเลขของกองทุนทุกกองชัดเจน ตรงไปตรงมา และเปรียบเทียบกันได้ง่าย", "<b>Figures</b> are the numbers — we want every fund's figures to be clear, honest and easy to compare.")}</p>
+    <p class="ex">${L("โลโก้ของเราคือใบไทรที่มีเส้นการเติบโตอยู่ข้างใน ปลายเส้นเป็นตาใบ — จุดเริ่มของการเติบโตครั้งต่อไป", "Our logo is a ficus leaf with a growth line inside it, ending in a bud — where the next growth begins.")}</p></section>
+  <section><h2>${L("ทำอะไรได้บ้าง", "What you can do")}</h2><ul>
+    <li>${L("ดูราคา NAV และผลตอบแทนตั้งแต่ 1 วันถึง 10 ปี ของทุกกองทุน", "See the NAV and returns from 1 day to 10 years for every fund")}</li>
+    <li>${L("เทียบค่าธรรมเนียมและจัดอันดับกองทุนในกลุ่มเดียวกัน หรือดูกองที่ลงทุนในกองทุนหลักเดียวกัน", "Compare fees and rank similar funds, or find funds that invest in the same master fund")}</li>
+    <li>${L("หากองทุนลดหย่อนภาษี RMF · ThaiESG · SSF และคำนวณว่าประหยัดภาษีได้เท่าไร", "Find RMF, ThaiESG and SSF tax-saving funds and work out how much tax you save")}</li>
+    <li>${L("ติดตามปันผล กองที่สนใจ และพอร์ตของคุณเอง", "Follow dividends, keep a watchlist and track your own portfolio")}</li></ul></section>
+  <section><h2>${L("ข้อมูลมาจากไหน", "Where the data comes from")}</h2>
+    <p>${L(`ราคา NAV มาจาก <a href="https://secopendata.sec.or.th" target="_blank" rel="noopener">SEC Open Data</a> ของสำนักงาน ก.ล.ต. ซึ่ง บลจ. รายงานทุกวันทำการ ระบบของเราดึงข้อมูลใหม่อัตโนมัติวันละ 2 ครั้ง ส่วนค่าธรรมเนียม ระดับความเสี่ยง และข้อมูลอื่นจากหนังสือชี้ชวนส่วนสรุป (Fact sheet) อัปเดตรายเดือน`, `NAV prices come from the Thai SEC's <a href="https://secopendata.sec.or.th" target="_blank" rel="noopener">SEC Open Data</a>, reported by each fund company every business day. FundFig checks for new prices automatically twice a day. Fees, risk levels and other details come from each fund's monthly factsheet.`)}</p>
+    <p><a href="#returns" data-nav="returns">${L("ดูวิธีคำนวณผลตอบแทน →", "See how returns are calculated →")}</a></p></section>
+  <section><h2>${L("ความเป็นส่วนตัวของคุณ", "Your privacy")}</h2>
+    <p>${L("ไม่ต้องสมัครสมาชิก รายการกองที่ติดตามและพอร์ตของคุณเก็บไว้ในเบราว์เซอร์ของคุณเท่านั้น ไม่ได้ส่งมาที่เรา เรานับจำนวนผู้เข้าชมด้วย Umami ซึ่งไม่ใช้คุกกี้และไม่เก็บข้อมูลส่วนบุคคล", "No sign-up. Your watchlist and portfolios are kept only in your own browser and are never sent to us. Visits are counted with Umami, which uses no cookies and collects no personal information.")}</p></section>
+  <section><h2>${L("ข้อควรทราบ", "Please note")}</h2>
+    <p>${L("FundFig เป็นเครื่องมือให้ข้อมูล ไม่ใช่คำแนะนำการลงทุน ผลการดำเนินงานในอดีตไม่ได้รับประกันผลในอนาคต ก่อนลงทุนควรศึกษาหนังสือชี้ชวนของกองทุน และปรึกษาผู้แนะนำการลงทุนที่ได้รับอนุญาตหากไม่แน่ใจ", "FundFig is an information tool, not investment advice. Past performance does not guarantee future results. Read each fund's prospectus before investing, and talk to a licensed investment adviser if you are unsure.")}</p></section>`
+  : `
+  <header class="fhead"><div style="min-width:0"><div class="lbl">${L("วิธีการ", "Method")}</div><h1 class="fname">${L("วิธีคำนวณผลตอบแทน", "How returns are calculated")}</h1>
+    <p class="lead">${L("ทุกตัวเลขผลตอบแทนบน FundFig คำนวณจากราคา NAV ต่อหน่วยรายวันที่ บลจ. รายงานต่อ ก.ล.ต. นี่คือวิธีที่เราใช้", "Every return on FundFig is worked out from the daily NAV per unit that each fund company reports to the Thai SEC. Here is exactly how.")}</p></div></header>
+  <section><h2>${L("1 วัน · 1 เดือน · 3 เดือน · ต้นปี · 1 ปี", "1 day · 1 month · 3 months · YTD · 1 year")}</h2>
+    <p>${L("เป็นการเปลี่ยนแปลงแบบธรรมดา (ไม่ทบต้น) ระหว่าง NAV ล่าสุด กับ NAV ณ วันเริ่มต้นช่วง (หรือวันทำการก่อนหน้าที่ใกล้ที่สุด)", "A simple change (not compounded) between the latest NAV and the NAV at the start of the period — or the closest business day before it.")}</p>
+    <span class="formula">${L("ผลตอบแทน = (NAV ล่าสุด / NAV วันเริ่มต้น − 1) × 100", "Return = (latest NAV / starting NAV − 1) × 100")}</span>
+    <p class="ex">${L("ตัวอย่าง: NAV จาก 10.00 เป็น 11.00 บาท = +10.00% · <b>1 วัน</b> เทียบกับวันที่มีราคาครั้งก่อน · <b>ต้นปี</b> เทียบกับ NAV วันสุดท้ายของปีที่แล้ว", "Example: NAV from 10.00 to 11.00 baht = +10.00%. <b>1 day</b> compares with the previous priced day; <b>YTD</b> compares with the last NAV of last year.")}</p></section>
+  <section><h2>${L("3 · 5 · 7 · 10 ปี (ต่อปี)", "3 · 5 · 7 · 10 years (p.a.)")}</h2>
+    <p>${L("เป็นผลตอบแทนเฉลี่ยแบบทบต้นต่อปี (annualised) เพื่อให้เทียบช่วงเวลาต่างกันได้ จะแสดงเฉพาะกองที่มีประวัติราคาย้อนหลังถึงช่วงนั้น", "A compound average return per year (annualised), so different periods can be compared fairly. Shown only when the fund's price history reaches back that far.")}</p>
+    <span class="formula">${L("ต่อปี = ((NAV ล่าสุด / NAV เมื่อ N ปีก่อน) ^ (1 / N) − 1) × 100", "Per year = ((latest NAV / NAV N years ago) ^ (1 / N) − 1) × 100")}</span>
+    <p class="ex">${L("ตัวอย่าง: NAV จาก 10.00 เป็น 15.00 บาท ใน 5 ปี = รวม +50% หรือ +8.45% ต่อปี", "Example: NAV from 10.00 to 15.00 baht over 5 years = +50% in total, or +8.45% per year.")}</p></section>
+  <section><h2>${L("รวมเงินปันผลในผลตอบแทน", "Returns include dividends")}</h2>
+    <p>${L("เมื่อกองทุนจ่ายปันผล NAV จะลดลงในวันขึ้นเครื่องหมาย ทำให้ดูเหมือนขาดทุน เมื่อเปิดสวิตช์ “รวมเงินปันผลในผลตอบแทน” เราจะนำปันผลกลับมารวม โดยถือว่านำปันผลไปลงทุนต่อในกองเดิม ณ ราคา NAV วันนั้น", "When a fund pays a dividend, its NAV drops on the ex-dividend day, which can look like a loss. With “Returns include dividends” switched on, we add the dividend back, as if it were reinvested in the same fund at that day's NAV.")}</p>
+    <p>${L("ข้อมูลปันผลของ ก.ล.ต. บางกองไม่ครบ เราจึงตรวจผลตอบแทนระยะยาวกับตัวเลขใน Fact sheet ทางการ หากต่างกันเกิน 0.5% ต่อปี เราใช้ตัวเลขจาก Fact sheet แทน และทำเครื่องหมาย <b>†</b> ไว้", "The SEC's dividend record has gaps for some funds, so we check long-term returns against the official factsheet. Where they differ by more than 0.5 points a year, we show the factsheet figure instead and mark it <b>†</b>.")}</p>
+    <p class="ex">${L("<b>อัตราปันผล</b> = ปันผลต่อหน่วยรวม 12 เดือนล่าสุด ÷ NAV ล่าสุด", "<b>Yield</b> = dividends per unit paid in the last 12 months ÷ latest NAV.")}</p></section>
+  <section><h2>${L("ค่าธรรมเนียมและข้อมูลอื่น", "Fees and other figures")}</h2>
+    <p>${L("ค่าธรรมเนียม (TER) ระดับความเสี่ยง ค่าเฉลี่ยกลุ่ม และความผันผวน มาจาก Fact sheet รายเดือนล่าสุดของแต่ละกอง สำหรับกองทุนรวมฟีดเดอร์ TER นับเฉพาะกองทุนไทย ไม่รวมค่าธรรมเนียมของกองทุนหลักในต่างประเทศ", "Fees (TER), risk level, peer averages and volatility come from each fund's latest monthly factsheet. For feeder funds, the TER covers the Thai fund only — not the master fund's own fees abroad.")}</p>
+    <p>${L("NAV เป็นราคาหลังหักค่าใช้จ่ายของกองทุนแล้ว แต่ยังไม่รวมค่าธรรมเนียมการขาย/รับซื้อคืนที่คุณอาจจ่ายเอง และไม่รวมภาษี สำหรับกองที่ลงทุนต่างประเทศ ผลของอัตราแลกเปลี่ยนรวมอยู่ใน NAV แล้ว", "NAV is after the fund's running costs, but before any front-end or back-end fees you pay yourself, and before tax. For funds that invest abroad, currency moves are already included in the NAV.")}</p>
+    <p class="ex">${L("คะแนนในหน้า “ค่าธรรมเนียมและอันดับ” เป็นเครื่องมือช่วยคัดกรองเบื้องต้น ไม่ใช่คำแนะนำการลงทุน", "The score on the Fees & ranking view is a screening aid, not investment advice.")}</p></section>`;
+  $("#infoView").innerHTML = `${pageNav("about")}<div class="info">${body}</div>`;
 }
 
 /* site header + phone tab bar: which page is current */
 function setNav(hs){
-  const k = ["tax", "tax-calc", "watchlist", "dividends", "portfolio"].includes(hs) ? hs : "board";
+  const k = ["tax", "tax-calc", "watchlist", "dividends", "portfolio", "about", "returns"].includes(hs) ? hs : "board";
   document.querySelectorAll("[data-nav]").forEach(a => { if (a.dataset.nav === k || (k === "tax-calc" && a.dataset.nav === "tax" && !a.closest(".moremenu"))) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
-  const mb = $("#moreBtn"); if (mb) mb.classList.toggle("on", k === "dividends" || k === "tax-calc");
+  const mb = $("#moreBtn"); if (mb) mb.classList.toggle("on", ["dividends", "tax-calc", "about", "returns"].includes(k));
   const yr = new Date().getFullYear(); document.querySelectorAll(".navbadge").forEach(b => { b.textContent = LANG === "th" ? yr + 543 : yr; });
   closeMore();
 }
@@ -2816,7 +2879,7 @@ const TH_MON = {Jan: "ม.ค.", Feb: "ก.พ.", Mar: "มี.ค.", Apr: "เ�
 const TH = {
   "Every Thai fund.": "กองทุนรวมไทยทุกกอง", "Every day.": "อัปเดตทุกวัน", "Funds": "กองทุน", "Tax-saving": "ลดหย่อนภาษี",
   "Portfolio": "พอร์ต", "More": "เพิ่มเติม", "Tax calculator": "คำนวณภาษี", "Clear all": "ล้างทั้งหมด", "Remove filter": "ลบตัวกรองนี้",
-  "Pages": "หน้า", "FundFig home": "หน้าแรก FundFig",
+  "Pages": "หน้า", "About FundFig": "เกี่ยวกับ FundFig", "How returns are calculated": "วิธีคำนวณผลตอบแทน", "FundFig home": "หน้าแรก FundFig",
   // header, summary, search
   "Find a fund": "ค้นหากองทุน", "Search funds, e.g. KFGTECH": "ค้นหากองทุน เช่น KFGTECH", "Search funds": "ค้นหากองทุน",
   "Type a fund code, Thai name or fund company, then tap a fund to see its price and returns.": "พิมพ์รหัสกองทุน ชื่อภาษาไทย หรือชื่อ บลจ. แล้วแตะกองทุนเพื่อดูราคาและผลตอบแทน",
