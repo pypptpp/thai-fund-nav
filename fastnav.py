@@ -265,6 +265,18 @@ def collect(probe=False):
                         write(PROBE / f"{stem}-links.json", page.evaluate(JS_LINKS))
                         (PROBE / f"{stem}-text.txt").write_text(page.evaluate("() => document.body ? document.body.innerText : ''")[:60000])
                         write(PROBE / f"{stem}-meta.json", {"url": url, "final_url": page.url, "status": status, "page_date": page_date})
+                        if len(got) < 100:  # print what the page held, to help fix the reader
+                            log(f"---- {stem} final URL {page.url} page date {page_date}")
+                            for t in tables[:6]:
+                                for row in t[:4]:
+                                    log("   row:", " | ".join(re.sub(r"\s+", " ", c)[:40] for c in row)[:300])
+                            for j in jsons:
+                                if j["size"] > 300:
+                                    log(f"   data {j['status']} {j['size']}B {j['url'][:160]}")
+                                    log("      ", re.sub(r"\s+", " ", j["start"][:500]))
+                            for t, h in page.evaluate(JS_LINKS)[:25]:
+                                log("   link:", t[:50], h[:150])
+                            log("   text:", re.sub(r"\s+", " ", page.evaluate("() => document.body ? document.body.innerText : ''"))[:1200])
                 except Exception as e:
                     errors.append(f"{url}: {str(e)[:200]}")
                     log(f"[{src['key']}] {url} → ERROR {str(e)[:200]}")
