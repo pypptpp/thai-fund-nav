@@ -235,6 +235,11 @@ def click_pages(page):
         except Exception:
             pass
     log(f"   clicked {len(labels)} page numbers")
+    if not labels:
+        info = page.evaluate("""() => [...document.querySelectorAll('*')].filter(e => e.children.length === 0 && e.innerText && e.innerText.trim() === '2')
+          .slice(0, 4).map(e => e.parentElement.parentElement.outerHTML.slice(0, 700))""")
+        for x in info:
+            log("   pager html:", re.sub(r"\s+", " ", x))
     return extra
 
 
