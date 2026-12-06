@@ -579,6 +579,8 @@ html[data-theme=dark] .iabanner.moved{background:#1F4A33;color:#E8F0EC;border-bo
 @media (max-width:900px){.trules,.tcin,.tboxes{grid-template-columns:1fr}}
 @media (max-width:640px){.taxpromo{padding:10px 12px;gap:10px}.tpk{font-size:12px;padding:5px 8px}.tpt b{font-size:14px}.tpt .sub{display:none}}
 /* ---------- language switch ---------- */
+.pre{color:var(--warn);font-size:10px;margin-left:2px;vertical-align:super;cursor:help}
+.pretag{color:var(--warn);font-weight:600;font-size:12px}
 .stamp .lag{font-family:var(--body);font-size:11px;color:var(--warn)}
 .stamp .lag.stale{display:inline-block;margin-top:4px;padding:4px 8px;border-radius:6px;background:color-mix(in srgb,var(--warn) 14%,transparent);font-size:12px;font-weight:600;max-width:34em;text-align:left}
 .crumb .langsw,.pagenav .langsw{margin-left:auto;align-self:center}
@@ -1038,6 +1040,11 @@ function init(d){
   const partial = nLatest < all.length * 0.8 && prev;
   $("#stamp").innerHTML = `<b>NAV ${thDate(d.nav_date)}</b>${partial ? `${nLatest.toLocaleString()} classes so far · most others ${thDate(prev)}<br>` : ""}updated ${esc(d.built.slice(0,16).replace("T"," "))} ICT · ${d.days} days stored`;
   $("#stamp").title = "Fund companies report each day's NAV to the SEC over the next few business days. The site re-checks the last 21 days on every update.";
+  // preliminary prices from the fund companies' own websites, newer than the SEC's
+  if (d.fast_date && d.fast_date > d.nav_date) {
+    $("#stamp").insertAdjacentHTML("afterbegin", `<b>${L("ราคาล่าสุด", "Latest")} ${thDate(d.fast_date)}</b> <span class="pre" style="vertical-align:baseline;font-size:12px">●</span><br>`);
+    $("#stamp").insertAdjacentHTML("beforeend", `<br><span class="lag">${L(`● ${d.fast_n.toLocaleString()} คลาสใช้ราคาเบื้องต้นจากเว็บไซต์ บลจ. (กรุงศรี กสิกรไทย กรุงไทย บัวหลวง) ใหม่กว่าข้อมูล ก.ล.ต. · ราคาทางการจาก ก.ล.ต. จะแทนที่อัตโนมัติ`, `● ${d.fast_n.toLocaleString()} classes show preliminary prices from fund company websites (Krungsri, KAsset, KTAM, BBLAM), newer than the SEC data · the SEC's official prices replace them automatically`)}</span>`);
+  }
   // working days (Mon–Fri) between the newest price and today in Bangkok
   const bizGap = (() => { const t = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10); let n = 0;
     for (let x = new Date(d.nav_date + "T00:00:00Z"); x.toISOString().slice(0, 10) < t; x.setUTCDate(x.getUTCDate() + 1)) { const w = x.getUTCDay(); if (w && w < 6) n++; } return n - 1; })();
@@ -1463,7 +1470,7 @@ function render(){
         <td class="num">${rsBadge(r.risk)}</td><td class="num">${fmtAum(r.aum)}</td></tr>`).join("")
     : rows.map((r,i) => `<tr data-i="${i}">${nameCell(r)}
         <td class="l sub">${esc(r.amc)}</td>
-        <td class="num">${fmtNav(r.nav)}</td>
+        <td class="num">${fmtNav(r.nav)}${preMark(r)}</td>
         <td class="num">${fmtPct(r.d1)}</td><td class="num">${fmtPct(r.m1)}</td><td class="num">${fmtPct(r.m3)}</td>
         <td class="num">${fmtPct(r.ytd)}</td><td class="num">${fmtPct(r.y1)}</td>
         ${LONGK.map(k => `<td class="num">${fmtLT(r, k)}</td>`).join("")}
@@ -1652,7 +1659,7 @@ async function showFund(r){
     <div class="fprice">
       <span class="nav">${fmtNav(r.nav)}</span>
       <span class="chg">${fmtPct(r.d1)}</span>
-      <span class="sub">NAV per unit (THB) on ${thDate(r.date)}${r.sell > 0 && r.buy > 0 ? ` · offer ${fmtNav(r.sell)} / bid ${fmtNav(r.buy)}` : ""}</span>
+      <span class="sub">NAV per unit (THB) on ${thDate(r.date)}${r.sell > 0 && r.buy > 0 && !r.pre ? ` · offer ${fmtNav(r.sell)} / bid ${fmtNav(r.buy)}` : ""}${r.pre ? `<br><b class="pretag">${L("● ราคาเบื้องต้นจากเว็บไซต์ บลจ. · รอ ก.ล.ต. ยืนยัน", "● Preliminary price from the fund company's website · awaiting SEC confirmation")}</b>` : ""}</span>
       <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><a class="fsbtn" id="fsBtn" hidden target="_blank" rel="noopener" data-fs="amc">Factsheet PDF ↗</a><button class="cmpbtn" id="shareFund" type="button">↗ ${L("แชร์", "Share")}</button><button class="cmpbtn" id="portBtn" type="button">＋ My portfolio</button><button class="cmpbtn" id="cmpBtn" aria-pressed="${cmp.includes(r.key)}">${cmp.includes(r.key) ? "✓ In compare" : "+ Compare"}</button>
       <button class="watch" id="watchBtn" style="margin-top:0" aria-pressed="${watch.has(r.key)}">${watch.has(r.key) ? "★ On your watchlist" : "☆ Add to watchlist"}</button></div>
     </div>
@@ -3249,6 +3256,10 @@ function showInstall(reason){
   s.querySelector(".ix").onclick = () => { hideInstall(); track("install-dismiss", {}); };
   const go = $("#installGo");
   if (go) go.onclick = async () => { const p = deferredInstall; if (!p) return; p.prompt(); const r = await p.userChoice.catch(() => ({})); deferredInstall = null; track("install-choice", {outcome: r.outcome || "?"}); hideInstall(); };
+}
+// a small mark after a preliminary price (from the fund company's website, not yet confirmed by the SEC)
+function preMark(r){
+  return r && r.pre ? `<span class="pre" title="${L("ราคาเบื้องต้นจากเว็บไซต์ บลจ. รอ ก.ล.ต. ยืนยัน", "Preliminary price from the fund company's website, awaiting SEC confirmation")}">●</span>` : "";
 }
 function registerSW(){
   try { if ("serviceWorker" in navigator && location.protocol === "https:" && /(github\.io|fundfig\.com)$/.test(location.hostname)) navigator.serviceWorker.register("sw.js").catch(() => {}); } catch {}

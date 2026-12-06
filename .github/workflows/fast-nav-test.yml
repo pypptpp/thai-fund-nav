@@ -1,11 +1,9 @@
-name: Fast prices test (no changes to the site)
+name: Check fund company price pages (no changes to the site)
 
-# Test run of the fund-company price collector. It only reads the fund companies'
-# price pages and saves a report plus page snapshots you can download from the run page.
-# It does not change the data or the website.
+# Run this by hand (Actions → this workflow → Run workflow) if preliminary prices stop
+# appearing for a fund company. It reads each company's price page and prints what it found
+# in the run log, without changing the data or the website.
 on:
-  push:
-    branches: [fastnav]
   workflow_dispatch:
 
 permissions:

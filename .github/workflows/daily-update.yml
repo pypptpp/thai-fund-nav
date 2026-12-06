@@ -52,6 +52,17 @@ jobs:
           TO_DATE: ${{ github.event.inputs.to_date }}
         run: python update.py fetch
 
+      # Same-evening prices from the fund companies' own websites (fastnav.py). Shown as
+      # "preliminary" until the SEC's official price arrives. If a site is down or changes,
+      # this step is skipped and the normal SEC update carries on.
+      - name: Fetch preliminary prices from fund company websites
+        continue-on-error: true
+        timeout-minutes: 15
+        run: |
+          pip install --quiet playwright==1.48.0
+          python -m playwright install --with-deps chromium > /dev/null
+          python fastnav.py collect
+
       - name: Save new data to the repo (this is the database)
         run: |
           git config user.name "github-actions[bot]"
