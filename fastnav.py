@@ -229,7 +229,7 @@ def click_pages(page):
             try:
                 if "disable" in (nxt.get_attribute("class", timeout=2000) or ""):
                     break
-                nxt.click(timeout=4000)
+                nxt.evaluate("e => e.click()", timeout=4000)
                 presses += 1
                 time.sleep(0.5)
                 extra += page.evaluate("""n => [...document.querySelectorAll(`[data-table="${n}"] table`)].map(t =>
