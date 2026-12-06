@@ -33,16 +33,17 @@ SOURCES = [
     {"key": "krungsri", "amc": "Krungsri", "enabled": True,
      "urls": ["https://www.krungsriasset.com/TH/Nav", "https://www.krungsriasset.com/EN/Nav"]},
     {"key": "kasset", "amc": "Kasikorn", "enabled": True,
-     "urls": ["https://www.kasikornasset.com/kasset/th/mutual-fund/nav/Pages/index.aspx"]
-             + [f"https://www.kasikornasset.com/kasset/th/mutual-fund/nav/Pages/listing.aspx?group_code={g}&keyword=" for g in range(1, 9)]},
-    {"key": "scbam", "amc": "Scb", "enabled": True,
-     "urls": ["https://www.scbam.com/th/", "https://www.scbam.com/th/fund/"]},
+     "urls": ["https://www.kasikornasset.com/kasset/th/mutual-fund/nav/Pages/index.aspx"], "pages": True},
+    # SCBAM shows automated visitors an error page instead of its site, so it stays off
+    {"key": "scbam", "amc": "Scb", "enabled": False,
+     "urls": ["https://www.scbam.com/th/fund/nav/"]},
     {"key": "bblam", "amc": "Bbl", "enabled": True,
-     "urls": ["https://www.bangkokbank.com/th/personal/save-and-invest/mutual-funds/fund-prices"]},
+     "urls": ["https://www.bangkokbank.com/th/personal/save-and-invest/mutual-funds/fund-prices"], "names": True},
     {"key": "ktam", "amc": "Krung Thai", "enabled": True,
      "urls": ["https://smarttrade.ktam.co.th/smarttrade/smarttradeweb/index.php?page=mutualfund"]},
-    {"key": "kkpam", "amc": "Kiatnakin Phatra", "enabled": True,
-     "urls": ["https://am.kkpfg.com/th/home"]},  # answers "403 Forbidden" to automated visitors
+    # KKPAM answers "403 Forbidden" to automated visitors, so it stays off
+    {"key": "kkpam", "amc": "Kiatnakin Phatra", "enabled": False,
+     "urls": ["https://am.kkpfg.com/th/home"]},
 ]
 
 MAX_JUMP = 0.30          # reject prices more than 30% away from the last SEC price
@@ -71,6 +72,12 @@ def norm(code):
 
 # ---------------------------------------------------------------- fund code index
 
+def norm_th(name):
+    t = re.sub(r"\*+|\s+|\u200b", "", name or "")
+    t = re.sub(r"^(กองทุนเปิด|กองทุนรวม|กองทุน)", "", t)
+    return t
+
+
 def code_index():
     """{amc: {normalised code: (pid, cls)}} plus the last SEC price of every class."""
     funds = (read(DATA / "funds.json") or {"funds": []})["funds"]
@@ -83,6 +90,8 @@ def code_index():
                 m[norm(c)] = (f["id"], c)
         if f.get("abbr"):
             m.setdefault(norm(f["abbr"]), (f["id"], classes[0] if len(classes) == 1 else "main"))
+        if f.get("th") and len(classes) == 1:  # matching by Thai name, only when there's one class
+            m.setdefault("TH:" + norm_th(f["th"]), (f["id"], classes[0]))
     last = {}
     for fp in sorted((DATA / "daily").glob("*.json"))[-30:]:
         day = read(fp) or {}
@@ -99,6 +108,7 @@ def code_index():
 # ---------------------------------------------------------------- reading tables
 
 TH_MONTHS = {m: i + 1 for i, m in enumerate(["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."])}
+TH_MONTHS.update({m: i + 1 for i, m in enumerate(["มกราคม", "กุมภาพันธ์", "มีนาคม", "เมษายน", "พฤษภาคม", "มิถุนายน", "กรกฎาคม", "สิงหาคม", "กันยายน", "ตุลาคม", "พฤศจิกายน", "ธันวาคม"])})
 EN_MONTHS = {m: i + 1 for i, m in enumerate(["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"])}
 
 
@@ -130,7 +140,7 @@ def parse_date(text):
                 return dt.date(fix_year(y), EN_MONTHS[mon.lower()], int(d)).isoformat()
             except ValueError:
                 return None
-    for name, mo in TH_MONTHS.items():
+    for name, mo in sorted(TH_MONTHS.items(), key=lambda x: -len(x[0])):
         m = re.search(r"(\d{1,2})\s*" + re.escape(name) + r"\s*(\d{2,4})", t)
         if m:
             try:
@@ -153,7 +163,10 @@ def to_num(s):
         return None
 
 
-def rows_from_tables(tables, codes, page_date):
+DATE_ANY = re.compile(r"\d{1,2}\s*(" + "|".join(re.escape(m) for m in sorted(TH_MONTHS, key=len, reverse=True)) + r")\s*\d{2,4}|\d{1,2}[/\-.]\d{1,2}[/\-.]\d{2,4}")
+
+
+def rows_from_tables(tables, codes, page_date, names=False):
     """tables: [[ [cell text, …] per row ], …] → {code: (date, nav)} and a count of rows seen."""
     out, seen = {}, 0
     for t in tables:
@@ -176,12 +189,20 @@ def rows_from_tables(tables, codes, page_date):
                         break
                 if code:
                     break
+            if not code and names:
+                for c in cells[:3]:
+                    k = "TH:" + norm_th(DATE_ANY.sub("", c))
+                    if k in codes:
+                        code = k
+                        break
             if not code:
                 continue
             date = next((d for d in (parse_date(c) for c in cells) if d), None) or page_date
             nav = None
-            if nav_col is not None and nav_col < len(cells):
-                nav = to_num(cells[nav_col])
+            if nav_col is not None and head:
+                col = nav_col - max(0, len(head) - len(cells))  # rows under a merged first cell are shorter
+                if 0 <= col < len(cells):
+                    nav = to_num(cells[col])
             if nav is None:  # no header: the first price-looking number after the code
                 for c in cells[1:]:
                     if NUM.match(c) and not parse_date(c):
@@ -193,6 +214,28 @@ def rows_from_tables(tables, codes, page_date):
                 if code not in out or date > out[code][0]:
                     out[code] = (date, nav)
     return out, seen
+
+
+def click_pages(page):
+    """Click through every page number under each table (KAsset shows 5-10 funds per page)."""
+    extra, pagers = [], page.locator("[class*=pag] a, [class*=pag] button, [class*=pag] li")
+    labels = []
+    try:
+        for i in range(min(pagers.count(), 400)):
+            t = (pagers.nth(i).inner_text(timeout=2000) or "").strip()
+            if re.fullmatch(r"\d{1,2}", t) and t != "1":
+                labels.append(i)
+    except Exception:
+        pass
+    for i in labels:
+        try:
+            pagers.nth(i).click(timeout=4000)
+            time.sleep(1.2)
+            extra += page.evaluate(JS_TABLES)
+        except Exception:
+            pass
+    log(f"   clicked {len(labels)} page numbers")
+    return extra
 
 
 JS_TABLES = """() => [...document.querySelectorAll('table')].map(t =>
@@ -227,7 +270,8 @@ def collect(probe=False):
             for n, url in enumerate(src["urls"]):
                 ctx = browser.new_context(locale="th-TH", viewport={"width": 1366, "height": 900})
                 page = ctx.new_page()
-                jsons = []
+                jsons, feed_dates = [], []
+                page.on("request", lambda req, fd=feed_dates: fd.append(m.group(0)) if (m := re.search(r"\d{2}/\d{2}/\d{4}$", req.url)) and "Price" in req.url else None)
                 if probe:
                     def on_resp(resp, jsons=jsons):
                         try:
@@ -249,8 +293,10 @@ def collect(probe=False):
                         page.mouse.wheel(0, 4000)
                         time.sleep(0.7)
                     tables = page.evaluate(JS_TABLES)
-                    page_date = parse_date(page.evaluate(JS_PAGE_DATE))
-                    got, s = rows_from_tables(tables, codes, page_date)
+                    if src.get("pages"):
+                        tables += click_pages(page)
+                    page_date = parse_date(page.evaluate(JS_PAGE_DATE)) or (parse_date(feed_dates[-1]) if feed_dates else None)
+                    got, s = rows_from_tables(tables, codes, page_date, names=src.get("names", False))
                     seen += s
                     for k, v in got.items():
                         if k not in found or v[0] > found[k][0]:
