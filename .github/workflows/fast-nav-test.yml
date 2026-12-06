@@ -1,0 +1,34 @@
+name: Check fund company price pages (no changes to the site)
+
+# Run this by hand (Actions → this workflow → Run workflow) if preliminary prices stop
+# appearing for a fund company. It reads each company's price page and prints what it found
+# in the run log, without changing the data or the website.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install the hidden browser
+        run: |
+          pip install playwright==1.48.0
+          python -m playwright install --with-deps chromium
+      - name: Read the fund companies' price pages
+        run: python fastnav.py collect --probe
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fast-prices-probe
+          path: |
+            probe/
+            data/fast/
+          retention-days: 7

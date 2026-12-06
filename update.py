@@ -623,6 +623,20 @@ def build():
             hist.setdefault((pid, cls), []).append([day["date"], nav, aum])
             extra[(pid, cls)] = rest  # offer/bid from the fund's latest date
     last_day = read(files[-1])
+    # Preliminary prices from the fund companies' own websites (fastnav.py), for dates the SEC
+    # hasn't published yet. The SEC's official price replaces them as soon as it arrives.
+    prelim = {}
+    for key, days in ((read(DATA / "fast" / "navs.json") or {}).get("navs") or {}).items():
+        pid, _, cls = key.partition("|")
+        s0 = hist.get((pid, cls))
+        if not s0:
+            continue
+        sec_last = max(x[0] for x in s0)
+        for day, (nav, src) in sorted(days.items()):
+            if day > sec_last and nav and nav > 0:
+                s0.append([day, nav, None])
+                prelim[(pid, cls)] = src
+    log(f"Preliminary fund-company prices added for {len(prelim)} share classes")
 
     if SITE.exists():
         shutil.rmtree(SITE)
@@ -684,6 +698,9 @@ def build():
             continue  # closed (matured or cancelled) fund, or not yet in the SEC fund list
         s.sort()
         d, nav, aum = s[-1]
+        if aum is None:  # preliminary prices carry no fund size: keep the last one the SEC gave
+            aum = next((x[2] for x in reversed(s) if x[2] is not None), None)
+        pre = prelim.get((pid, cls)) if (pid, cls) in prelim and d > newest else None
         if d < (dt.date.fromisoformat(newest) - dt.timedelta(days=14)).isoformat():
             continue  # stopped reporting
         ld = dt.date.fromisoformat(d)
@@ -779,7 +796,9 @@ def build():
             **({"hedge": hedge_of(f.get("fx"), cls)} if f.get("master") and hedge_of(f.get("fx"), cls) else {}),
             "date": d, "nav": nav, "aum": aum,
             "sell": ex[0] if ex else None, "buy": ex[1] if ex else None,
-            "d1": pct(nav, s[-2][1]) if len(s) > 1 else None,
+            # for a preliminary price, a day's change only when the previous price is recent (not across a week the SEC missed)
+            "d1": pct(nav, s[-2][1]) if len(s) > 1 and (not pre or (ld - dt.date.fromisoformat(s[-2][0])).days <= 5) else None,
+            **({"pre": pre} if pre else {}),
             "w1": pct(nav, ago(days=7)), "m1": pct(nav, ago(days=30)),
             "m3": pct(nav, ago(days=91)), "m6": pct(nav, ago(days=182)),
             "y1": pct(nav, ago(days=365)),
@@ -800,6 +819,8 @@ def build():
     write(SITE / "data" / "latest.json", {
         "built": dt.datetime.now(BKK).isoformat(timespec="minutes"),
         "nav_date": newest, "first_date": files[0].stem,
+        **({"fast_date": max(r["date"] for r in latest if r.get("pre")), "fast_n": sum(1 for r in latest if r.get("pre"))}
+           if any(r.get("pre") for r in latest) else {}),
         "days": len(files), "rows": latest,
         "masters": {g: n for g, n in mname.items() if msize.get(g, 0) >= 2}})
     page = (ROOT / "index.html").read_text(encoding="utf-8")
