@@ -217,32 +217,27 @@ def rows_from_tables(tables, codes, page_date, names=False):
 
 
 def click_pages(page):
-    """Click through every page number under each table (KAsset shows 5-10 funds per page)."""
-    extra, pagers = [], page.locator("[class*=pag] a, [class*=pag] button, [class*=pag] li")
-    labels = []
-    try:
-        for i in range(min(pagers.count(), 400)):
-            t = (pagers.nth(i).inner_text(timeout=2000) or "").strip()
-            if re.fullmatch(r"\d{1,2}", t) and t != "1":
-                labels.append(i)
-    except Exception:
-        pass
-    for i in labels:
-        try:
-            pagers.nth(i).click(timeout=4000)
-            time.sleep(1.2)
-            extra += page.evaluate(JS_TABLES)
-        except Exception:
-            pass
-    log(f"   clicked {len(labels)} page numbers")
-    if not labels:
-        info = page.evaluate("""() => [...document.querySelectorAll('*')].filter(e => e.children.length === 0 && e.innerText && e.innerText.trim() === '2')
-          .slice(0, 4).map(e => e.parentElement.parentElement.outerHTML.slice(0, 700))""")
-        tail = page.evaluate("""() => { const t = document.querySelector('.table-blocking__table'); return t ? t.outerHTML.slice(-1500) : ''; }""")
-        log("   table end html:", re.sub(r"\s+", " ", tail))
-        html = page.content()
-        log("   html size", len(html), "fund-code mentions", len(re.findall(r"K-[A-Z0-9]", html)),
-            "scripts with data:", [m.start() for m in re.finditer(r"(var|let|const)\s+\w*(data|nav|fund)\w*\s*=\s*[\[{]", html, re.I)][:10])
+    """KAsset shows each category 5 funds at a time: press each table's "next page" button
+    until it greys out, reading that table after every press."""
+    extra, presses = [], 0
+    pagers = page.locator(".ka-pagination[data-pagination]")
+    for i in range(pagers.count()):
+        pager = pagers.nth(i)
+        name = pager.get_attribute("data-pagination")
+        nxt = pager.locator("[data-pagination-next]")
+        for _ in range(80):
+            try:
+                if "disable" in (nxt.get_attribute("class", timeout=2000) or ""):
+                    break
+                nxt.click(timeout=4000)
+                presses += 1
+                time.sleep(0.5)
+                extra += page.evaluate("""n => [...document.querySelectorAll(`[data-table="${n}"] table`)].map(t =>
+                  [...t.querySelectorAll('tr')].map(r => [...r.querySelectorAll('th,td')].map(c => c.innerText)))""", name)
+            except Exception as e:
+                log(f"   page button stopped on {name}: {str(e)[:120]}")
+                break
+    log(f"   pressed 'next page' {presses} times on {pagers.count()} tables")
     return extra
 
 
