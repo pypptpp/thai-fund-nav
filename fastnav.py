@@ -238,8 +238,11 @@ def click_pages(page):
     if not labels:
         info = page.evaluate("""() => [...document.querySelectorAll('*')].filter(e => e.children.length === 0 && e.innerText && e.innerText.trim() === '2')
           .slice(0, 4).map(e => e.parentElement.parentElement.outerHTML.slice(0, 700))""")
-        for x in info:
-            log("   pager html:", re.sub(r"\s+", " ", x))
+        tail = page.evaluate("""() => { const t = document.querySelector('.table-blocking__table'); return t ? t.outerHTML.slice(-1500) : ''; }""")
+        log("   table end html:", re.sub(r"\s+", " ", tail))
+        html = page.content()
+        log("   html size", len(html), "fund-code mentions", len(re.findall(r"K-[A-Z0-9]", html)),
+            "scripts with data:", [m.start() for m in re.finditer(r"(var|let|const)\s+\w*(data|nav|fund)\w*\s*=\s*[\[{]", html, re.I)][:10])
     return extra
 
 
